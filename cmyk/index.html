@@ -2,117 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#f3f2ee" />
+  <meta name="description" content="A falling-block puzzle where cyan, magenta and yellow mix." />
   <title>CMYK</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #fff;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    .chooser {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 40px;
-    }
-    .title {
-      font-size: 48px;
-      font-weight: 200;
-      letter-spacing: 6px;
-      display: flex;
-      align-items: flex-start;
-    }
-    .title .c { color: #00ffff; }
-    .title .m { color: #ff00ff; }
-    .title .y { color: #ffff00; }
-    .title .k { color: #000000; }
-    .cards {
-      display: flex;
-      gap: 24px;
-    }
-    .card {
-      width: 160px;
-      height: 200px;
-      border: 2px solid #e0e0e0;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      text-decoration: none;
-      color: #333;
-      transition: border-color 0.2s, transform 0.15s;
-      cursor: pointer;
-    }
-    .card:hover {
-      border-color: #999;
-      transform: translateY(-4px);
-    }
-    .card-label {
-      font-size: 18px;
-      font-weight: 300;
-      letter-spacing: 2px;
-    }
-    .card-sub {
-      font-size: 11px;
-      font-weight: 300;
-      color: #aaa;
-    }
-    .card-icon {
-      display: flex;
-      gap: 3px;
-    }
-    .card-icon .block {
-      width: 18px;
-      height: 18px;
-      border-radius: 2px;
-    }
-    .card-t .card-icon .block {
-      width: 14px;
-      height: 14px;
-    }
-    .card-t .card-icon {
-      display: grid;
-      grid-template-columns: 14px 14px 14px;
-      gap: 2px;
-    }
-  </style>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <!-- Added to a phone's home screen, the game opens without the browser around it. -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="CMYK" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <script type="module" crossorigin src="./assets/index-CYEOjzpY.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-lCcnD8bz.css">
 </head>
 <body>
-  <div class="chooser">
-    <div class="title">
-      <span class="c">C</span><span class="m">M</span><span class="y">Y</span><span class="k">K</span>
-    </div>
-    <div class="cards">
-      <a class="card card-classic" href="./classic/">
-        <div class="card-icon">
-          <div class="block" style="background: #00ffff;"></div>
-          <div class="block" style="background: #ff00ff;"></div>
-          <div class="block" style="background: #ffff00;"></div>
+  <div id="app">
+    <div class="game" id="game">
+      <div class="hud" id="hud">
+        <button class="next" id="next" type="button" aria-label="Next piece. Tap to play it first.">
+          <span class="next-piece" id="next-piece"></span>
+          <span class="next-swap" aria-hidden="true">⇄</span>
+        </button>
+        <div class="hud-info">
+          <span id="hud-level"></span>
+          <span id="hud-cleared"></span>
         </div>
-        <div class="card-label">classic</div>
-        <div class="card-sub">1-3 block pieces</div>
-      </a>
-      <a class="card card-t" href="./t/">
-        <div class="card-icon">
-          <div class="block" style="background: transparent;"></div>
-          <div class="block" style="background: #00ffff;"></div>
-          <div class="block" style="background: transparent;"></div>
-          <div class="block" style="background: #00ffff;"></div>
-          <div class="block" style="background: #00ffff;"></div>
-          <div class="block" style="background: #00ffff;"></div>
+        <div class="score-box">
+          <div class="score" id="score" aria-live="off">0</div>
+          <div class="score-best" id="hud-best"></div>
         </div>
-        <div class="card-label">tetromino</div>
-        <div class="card-sub">shaped pieces</div>
-      </a>
+        <button class="icon-btn" id="pause-btn" type="button" aria-label="Pause">
+          <span class="pause-icon" id="pause-icon"></span>
+        </button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="stage-overlay" id="stage-overlay"></div>
+      </div>
     </div>
+    <div class="overlay" id="overlay"></div>
   </div>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "85363bf08fd8496a8e09972a1b7f7cd5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
