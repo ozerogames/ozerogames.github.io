@@ -14,34 +14,49 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="CMYK" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <script type="module" crossorigin src="./assets/index-CmEdQOp-.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CvTIwff1.css">
+  <!-- The splash covers the page from the first paint, before the stylesheet and the game have loaded. -->
+  <style>
+    html { background: #f3f2ee; }
+    .splash { position: fixed; inset: 0; z-index: 10; background: #f3f2ee; }
+  </style>
+  <script type="module" crossorigin src="./assets/index-DM6wqCvS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CVEQt4qP.css">
 </head>
 <body>
   <div id="app">
     <div class="game" id="game">
       <div class="hud" id="hud">
-        <button class="next" id="next" type="button" aria-label="Next piece. Tap to play it first.">
-          <span class="next-piece" id="next-piece"></span>
-          <span class="next-swap" aria-hidden="true">⇄</span>
-        </button>
-        <div class="hud-info">
-          <span id="hud-level"></span>
-          <span id="hud-cleared"></span>
+        <div class="hud-side">
+          <button class="next" id="next" type="button" aria-label="Next piece. Tap to play it first.">
+            <span class="next-piece" id="next-piece"></span>
+            <span class="next-swap" aria-hidden="true">⇄</span>
+          </button>
+          <div class="hud-info">
+            <span id="hud-level"></span>
+            <span id="hud-cleared"></span>
+          </div>
         </div>
-        <div class="score-box">
-          <div class="score" id="score" aria-live="off">0</div>
-          <div class="score-best" id="hud-best"></div>
+        <!-- The logo doubles as a guide to how the colours mix. -->
+        <div class="logo hud-logo" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="hud-side end">
+          <div class="score-box">
+            <div class="score" id="score" aria-live="off">0</div>
+            <div class="score-best" id="hud-best"></div>
+          </div>
+          <button class="icon-btn" id="pause-btn" type="button" aria-label="Pause">
+            <span class="pause-icon" id="pause-icon"></span>
+          </button>
         </div>
-        <button class="icon-btn" id="pause-btn" type="button" aria-label="Pause">
-          <span class="pause-icon" id="pause-icon"></span>
-        </button>
       </div>
       <div class="stage" id="stage">
         <div class="stage-overlay" id="stage-overlay"></div>
       </div>
     </div>
     <div class="overlay" id="overlay"></div>
+  </div>
+  <!-- Shown while the game loads and starts; main.ts takes it away. -->
+  <div class="splash" id="splash">
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "85363bf08fd8496a8e09972a1b7f7cd5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
