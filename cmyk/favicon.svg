@@ -1,8 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -48 110 100">
-  <rect x="-29" y="-29" width="58" height="58" fill="#00ffff"
-    transform="translate(-17,-10.2) rotate(14.3)" style="mix-blend-mode:multiply"/>
-  <rect x="-29" y="-29" width="58" height="58" fill="#ff00ff"
-    transform="translate(17,-10.2) rotate(-14.3)" style="mix-blend-mode:multiply"/>
-  <rect x="-29" y="-29" width="58" height="58" fill="#ffff00"
-    transform="translate(0,15.3) rotate(4.6)" style="mix-blend-mode:multiply"/>
+  <!-- Three squares of ink, and each mix as a shape of its own in the colour it makes. Nothing is
+       blended: on some screens Safari and Chrome multiply colours wrong (blue goes pale, black is
+       not black). logo-blended.svg is the same picture left to the browser's blending. -->
+  <rect x="-29" y="-29" width="58" height="58" fill="#00ffff" transform="translate(-17,-10.2) rotate(14.3)"/>
+  <rect x="-29" y="-29" width="58" height="58" fill="#ff00ff" transform="translate(17,-10.2) rotate(-14.3)"/>
+  <rect x="-29" y="-29" width="58" height="58" fill="#ffff00" transform="translate(0,15.3) rotate(4.6)"/>
+  <path fill="#0000ff" d="M0 24.06L-4.49 22.92L-18.26 -31.14L0 -35.79L18.26 -31.14L4.49 22.92Z"/>
+  <path fill="#00ff00" d="M-26.58 -15.93L13.57 -12.70L3.94 25.06L-29.20 16.62Z"/>
+  <path fill="#ff0000" d="M-14.13 -14.93L31.23 -11.28L28.98 16.67L-3.94 25.06Z"/>
+  <path fill="#000000" d="M4.49 22.92L0 24.06L-4.49 22.92L-14.13 -14.93L13.57 -12.70Z"/>
 </svg>
