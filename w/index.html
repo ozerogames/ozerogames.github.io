@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Pocko</title>
+    <meta name="theme-color" content="#0d131e" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="icons/icon.svg" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header id="readout"></header>
+    <svg id="chart" tabindex="0" aria-label="Forecast chart. Drag, or use the left and right arrow keys, to pick an hour."></svg>
+    <footer>
+      <span>Data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)<span id="model"></span></span>
+      <button id="refresh" title="Refresh" hidden></button>
+    </footer>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Location</h2>
+      <button class="close" aria-label="Close">✕</button>
+      <form>
+        <input type="search" placeholder="Search for a city" aria-label="Search for a city" autocomplete="off" autofocus />
+      </form>
+      <p class="heading"></p>
+      <ul></ul>
+      <p class="message" role="status"></p>
+      <button id="locate-once" class="option">Use current location<small>Stays there until you change it</small></button>
+      <button id="locate-always" class="option">Follow my location<small>Updates whenever you open the app</small></button>
+    </dialog>
+  </body>
+</html>
