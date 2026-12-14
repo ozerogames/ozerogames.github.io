@@ -1,23 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="t" gradientUnits="userSpaceOnUse" x1="40" x2="472">
-      <stop offset="0" stop-color="#337ee3"/>
-      <stop offset=".3" stop-color="#83cafb"/>
-      <stop offset=".52" stop-color="#e9ba36"/>
-      <stop offset=".66" stop-color="#f53e36"/>
-      <stop offset=".82" stop-color="#fb9a32"/>
-      <stop offset="1" stop-color="#83cafb"/>
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x2="0" y1="180" y2="388">
+      <stop offset="0" stop-color="#f53e36"/>
+      <stop offset=".22" stop-color="#fb9a32"/>
+      <stop offset=".42" stop-color="#e9ba36"/>
+      <stop offset=".66" stop-color="#83cafb"/>
+      <stop offset="1" stop-color="#337ee3"/>
     </linearGradient>
-    <linearGradient id="f" x2="0" y2="1">
-      <stop offset=".2" stop-color="#fff"/>
-      <stop offset="1" stop-color="#333"/>
+    <linearGradient id="area" gradientUnits="userSpaceOnUse" x2="0" y1="180" y2="512">
+      <stop offset="0" stop-color="#3f8ae8" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#1e59cd" stop-opacity=".25"/>
     </linearGradient>
-    <mask id="m"><rect width="512" height="512" fill="url(#f)"/></mask>
   </defs>
   <rect width="512" height="512" fill="#0d131e"/>
-  <g fill="#465167"><rect x="96" y="112" width="150" height="44" rx="22"/><rect x="200" y="84" width="130" height="44" rx="22"/></g>
-  <path d="M0 372C90 372 130 350 190 280S290 176 330 176S420 250 512 330V512H0Z" fill="url(#t)" fill-opacity=".5" mask="url(#m)"/>
-  <path d="M0 372C90 372 130 350 190 280S290 176 330 176S420 250 512 330" fill="none" stroke="url(#t)" stroke-width="26"/>
-  <path d="M190 196V400" stroke="#eef3fb" stroke-width="12" stroke-linecap="round"/>
-  <circle cx="190" cy="400" r="24" fill="#eef3fb"/>
+  <path transform="translate(98 92)" d="M34 92a34 34 0 0 1-3-67.9A50 50 0 0 1 125 29a32 32 0 0 1 7 63Z" fill="#5b6984"/>
+  <path d="M-40 388C50 404 110 376 172 306S272 180 332 180S440 256 552 362V512H-40Z" fill="url(#area)"/>
+  <path d="M-40 388C50 404 110 376 172 306S272 180 332 180S440 256 552 362" fill="none" stroke="url(#line)" stroke-width="32"/>
+  <path d="M332 84V404" stroke="#eef3fb" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="332" cy="404" r="28" fill="#eef3fb"/>
 </svg>

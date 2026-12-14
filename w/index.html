@@ -15,7 +15,13 @@
   </head>
   <body>
     <header id="readout"></header>
-    <svg id="chart" tabindex="0" aria-label="Forecast chart. Drag, or use the left and right arrow keys, to pick an hour."></svg>
+    <main>
+      <div id="scroller" tabindex="0" role="group" aria-label="Forecast chart. Drag to scroll. Tap, or use the left and right arrow keys, to pick an hour.">
+        <svg id="chart"></svg>
+        <div id="timeline"></div>
+      </div>
+      <svg id="scales"></svg>
+    </main>
     <footer>
       <span>Data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)<span id="model"></span></span>
       <button id="refresh" title="Refresh" hidden></button>
