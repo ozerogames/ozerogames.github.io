@@ -15,6 +15,7 @@
   </head>
   <body>
     <header id="readout"></header>
+    <div id="next-hour" role="img"></div>
     <main>
       <div id="scroller" tabindex="0" role="group" aria-label="Forecast chart. Drag to scroll. Tap, or use the left and right arrow keys, to pick a time.">
         <svg id="chart"></svg>
@@ -37,6 +38,27 @@
       <p class="message" role="status"></p>
       <button id="locate-once" class="option">Use current location<small>Stays there until you change it</small></button>
       <button id="locate-always" class="option">Follow my location<small>Updates whenever you open the app</small></button>
+    </dialog>
+    <dialog id="radar-detail" aria-labelledby="radar-title">
+      <h2 id="radar-title"></h2>
+      <button class="close" aria-label="Close">✕</button>
+      <p class="sentence" role="status"></p>
+      <div class="content">
+        <div class="screen">
+          <canvas></canvas>
+          <output></output>
+        </div>
+        <div class="player">
+          <button class="play"></button>
+          <div class="track">
+            <input type="range" min="0" aria-label="Time" />
+            <div class="labels"></div>
+          </div>
+        </div>
+        <div class="hour"></div>
+        <div class="facts"></div>
+      </div>
+      <p class="credit"><a href="https://librewxr.net/">LibreWXR</a>, EUMETNET OPERA (CC BY 4.0), Natural Earth</p>
     </dialog>
   </body>
 </html>
