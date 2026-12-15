@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <title>Pocko</title>
+    <title>Počko</title>
     <meta name="theme-color" content="#0d131e" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="icons/icon.svg" />
@@ -36,10 +36,14 @@
       <p class="heading"></p>
       <ul></ul>
       <p class="message" role="status"></p>
-      <button id="locate-once" class="option">Use current location<small>Stays there until you change it</small></button>
-      <button id="locate-always" class="option">Follow my location<small>Updates whenever you open the app</small></button>
+      <button id="locate-always" class="option">Current location<small>Updates whenever you open the app</small></button>
+      <fieldset class="radar-setting">
+        <legend>Radar</legend>
+        <label><span>Load by itself<small>Otherwise tap the radar to load it</small></span><input type="checkbox" role="switch" name="auto" /></label>
+        <label><span>Only when rain is forecast<small>Rain or snow in the next 3 hours</small></span><input type="checkbox" role="switch" name="only-rain" /></label>
+      </fieldset>
     </dialog>
-    <dialog id="radar-detail" aria-labelledby="radar-title">
+    <dialog id="radar-detail" aria-labelledby="radar-title" tabindex="-1">
       <h2 id="radar-title"></h2>
       <button class="close" aria-label="Close">✕</button>
       <p class="sentence" role="status"></p>

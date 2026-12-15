@@ -1,6 +1,6 @@
 {
-  "name": "Pocko",
-  "short_name": "Pocko",
+  "name": "Počko",
+  "short_name": "Počko",
   "description": "The weather for the next two days on a single screen",
   "start_url": "./",
   "scope": "./",
