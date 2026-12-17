@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>iPhone widget · Počko</title>
+    <meta name="theme-color" content="#0d131e" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="icons/icon.svg" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="stylesheet" href="widget.css" />
+    <script type="module" src="widget.js"></script>
+  </head>
+  <body>
+    <a class="back" href="./">‹ Back to Počko</a>
+    <h1>iPhone widget</h1>
+    <p>The forecast on your home screen, in the free app <a href="https://scriptable.app/">Scriptable</a>.</p>
+    <div class="sizes">
+      <img id="shown" src="icons/widget-medium.webp" width="329" height="155" alt="Medium widget" />
+      <button><img src="icons/widget-small.webp" width="155" height="155" alt="" /><span>Small</span></button>
+      <button><img src="icons/widget-large.webp" width="329" height="345" alt="" /><span>Large</span></button>
+    </div>
+
+    <h2>Set it up</h2>
+    <ol>
+      <li>Install <a href="https://scriptable.app/">Scriptable</a>.</li>
+      <li>
+        Copy the code and paste it into a new script there.
+        <div class="buttons">
+          <button id="copy-code" class="main">Copy the code</button>
+          <a href="pocko-widget.js" download>Download</a>
+        </div>
+        <p id="code-message" class="message" role="status"></p>
+      </li>
+      <li>Run it once with <b>▶</b> and allow the location.</li>
+      <li>Add a Scriptable widget to your home screen, and choose the script in <b>Edit Widget</b>.</li>
+    </ol>
+
+    <h2>A fixed place <small>optional</small></h2>
+    <p>You don't need to choose a place, the widget shows the weather where you are. To always show the same one, copy it here and paste it into <b>Parameter</b> in <b>Edit Widget</b>.</p>
+    <form>
+      <input type="search" placeholder="Search for a city" aria-label="Search for a city" autocomplete="off" />
+    </form>
+    <p class="heading"></p>
+    <ul id="places"></ul>
+    <p id="place-message" class="message" role="status"></p>
+
+    <h2>Good to know</h2>
+    <ul class="notes">
+      <li>No location? In the iOS settings of Scriptable, set it to <b>While Using the App or Widgets</b>.</li>
+      <li>The dot at the top: green is up to date, yellow couldn't update, orange may be old or the wrong place.</li>
+    </ul>
+  </body>
+</html>
