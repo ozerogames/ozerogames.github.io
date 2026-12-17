@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: deep-blue; icon-glyph: cloud-sun;
-// Build: 2026-12-17 20:42:44 efa400a-dirty
+// Build: 2026-12-17 20:51:35 7aeb32b-dirty
 
 // widget/shim.ts
 var log = globalThis.console;
@@ -890,7 +890,7 @@ var drawValues = (values, right) => (context, iconRight, middle) => {
 var LAYOUTS = { small: buildSmall, medium: buildMedium, large: buildLarge };
 var REFRESH = 30 * 6e4;
 var DEBUG = new Color("#ffd479");
-var BUILD = "2026-12-17 20:42:44 efa400a-dirty";
+var BUILD = "2026-12-17 20:51:35 7aeb32b-dirty";
 var SHOW_DEBUG = false;
 function createWidget(place) {
   const widget = new ListWidget();
