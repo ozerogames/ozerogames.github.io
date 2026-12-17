@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: deep-blue; icon-glyph: cloud-sun;
-// Build: 2026-12-17 20:51:35 7aeb32b-dirty
+// Build: 2026-12-17 21:15:22 7aeb32b-dirty
 
 // widget/shim.ts
 var log = globalThis.console;
@@ -708,10 +708,10 @@ function addHeader(widget, { place, forecast, now, at }, height) {
   const weather = describeWeather(at.code, at.isDay);
   const values = currentValues(forecast.hours, at, now);
   const wet = describeWet(forecast.hours, now, forecast.timeZone);
-  const space = fullWidth() * 0.96 - 2 * 14 - widthOf(degrees(at.temp)) * 34 - 10 - SPACER;
-  const scale = Math.min(Math.max(space / (widthOfValues(values) + widthOf(wet) * WET_SIZE), 0.7), 1);
-  const left = widthOf(weather.text) * TITLE_SIZE + 29;
-  const nameSize = Math.min(Math.max((space - left) / widthOf(place.name), 10), TITLE_SIZE);
+  const space = (mediumSize()?.[0] ?? fullWidth() * 0.96) - 2 * 14 - widthOf(degrees(at.temp)) * 34 - 10 - 2 * SPACER;
+  const scale = Math.min(Math.max((space - SPARE) / (widthOfValues(values) + widthOf(wet) * WET_SIZE), 0.7), 1);
+  const left = widthOf(weather.text) * WEATHER_SIZE + 29;
+  const nameSize = Math.min(Math.max((space - left) / widthOf(place.name), 10), NAME_SIZE);
   const header = widget.addStack();
   if (height) header.size = new Size(0, height);
   header.layoutHorizontally();
@@ -726,23 +726,31 @@ function addHeader(widget, { place, forecast, now, at }, height) {
   rows.layoutVertically();
   const title = rows.addStack();
   title.centerAlignContent();
-  const icon = title.addText(weather.icon);
+  const current = title.addStack();
+  current.size = new Size(Math.min(left, space - widthOf(place.name) * nameSize) + SPACER, 0);
+  current.centerAlignContent();
+  const icon = current.addText(weather.icon);
   icon.font = Font.systemFont(18);
   icon.lineLimit = 1;
-  title.addSpacer(4);
-  const texts = [addText(title, weather.text, Font.semiboldSystemFont(TITLE_SIZE))];
+  current.addSpacer(4);
+  const texts = [addText(current, weather.text, Font.semiboldSystemFont(WEATHER_SIZE))];
+  current.addSpacer();
   title.addSpacer();
   texts.push(addText(title, place.name, Font.semiboldSystemFont(nameSize)));
-  if (nameSize === TITLE_SIZE) for (const text of texts) text.minimumScaleFactor = 1;
+  if (nameSize === NAME_SIZE) for (const text of texts) text.minimumScaleFactor = 1;
   rows.addSpacer(1);
   const details = rows.addStack();
   details.bottomAlignContent();
-  addValues(details, values, VALUE_SIZE * scale);
+  const row = addValues(details, values, VALUE_SIZE * scale);
+  row.size = new Size(widthOfValues(values) * scale + SPARE + SPACER, 0);
+  row.addSpacer();
   details.addSpacer();
   addText(details, wet, Font.systemFont(WET_SIZE * scale), GRAY);
 }
 var SPACER = 8;
-var TITLE_SIZE = 17;
+var SPARE = 4;
+var WEATHER_SIZE = 16;
+var NAME_SIZE = 18;
 var VALUE_SIZE = 14;
 var WET_SIZE = 13;
 var UNIT = 0.78;
@@ -766,6 +774,7 @@ function addValues(stack, values, size) {
     raised.setPadding(0, 0, size * (1 - UNIT) * 0.24, 0);
     add(raised, unit, Font.systemFont(size * UNIT), GRAY);
   });
+  return row;
 }
 var widthOfValues = (values) => values.reduce((sum, { before = "", value, unit = "" }) => sum + (widthOf(before + value) + widthOf(unit) * UNIT) * VALUE_SIZE + (unit ? 2 : 0), (values.length - 1) * VALUE_GAP);
 function addChart(widget, { forecast, now }, width, height, clouds, onClouds) {
@@ -812,7 +821,7 @@ var BOTTOM2 = 3;
 var SIDE = 12;
 var TEMP_SIZE2 = 34;
 var TEMP_LONG = 30;
-var NAME_SIZE = 14;
+var NAME_SIZE2 = 14;
 var WET_SIZE2 = 12;
 var WET_LEAST = 9.5;
 var VALUE_SIZE2 = 12;
@@ -842,7 +851,7 @@ function buildSmall(widget, view) {
   rows.layoutVertically();
   const first = rows.addStack();
   first.addSpacer();
-  addText(first, place.name, Font.semiboldSystemFont(NAME_SIZE)).minimumScaleFactor = 0.6;
+  addText(first, place.name, Font.semiboldSystemFont(NAME_SIZE2)).minimumScaleFactor = 0.6;
   rows.addSpacer(1);
   const second = rows.addStack();
   second.addSpacer();
@@ -890,7 +899,7 @@ var drawValues = (values, right) => (context, iconRight, middle) => {
 var LAYOUTS = { small: buildSmall, medium: buildMedium, large: buildLarge };
 var REFRESH = 30 * 6e4;
 var DEBUG = new Color("#ffd479");
-var BUILD = "2026-12-17 20:51:35 7aeb32b-dirty";
+var BUILD = "2026-12-17 21:15:22 7aeb32b-dirty";
 var SHOW_DEBUG = false;
 function createWidget(place) {
   const widget = new ListWidget();
@@ -947,7 +956,7 @@ function buildError(message) {
   addDebug(widget, "small");
   return widget;
 }
-async function build(families) {
+async function build(family) {
   const { width, height } = Device.screenSize();
   step(`build ${BUILD}`);
   step(`${Device.model()}, iOS ${Device.systemVersion()}, screen ${width}x${height}`);
@@ -957,28 +966,26 @@ async function build(families) {
     const { forecast, failed } = await getForecast(place);
     const status = statusOf(forecast, failed, isLast);
     step(`status: ${status}`);
-    const widgets = families.map((family) => buildWidget(family, place, forecast, status));
+    const widget = buildWidget(family, place, forecast, status);
     endRun();
-    return widgets;
+    return widget;
   } catch (error) {
     console.error(error);
     endRun(error);
-    return families.map(() => buildError(error instanceof Error ? error.message : String(error)));
+    return buildError(error instanceof Error ? error.message : String(error));
   }
 }
 if (config.runsInWidget) {
   const family = config.widgetFamily;
   startRun(`widget ${family}`);
-  const [widget] = await build([family === "small" || family === "large" ? family : "medium"]);
-  Script.setWidget(widget);
+  Script.setWidget(await build(family === "small" || family === "large" ? family : "medium"));
 } else if (args.queryParameters.open === "app") {
   await openApp(args.queryParameters);
 } else {
   startRun("app");
-  const [medium, large] = await build(["medium", "large"]);
+  const widget = await build("medium");
   for (const run2 of allRuns()) console.log(`${describeRun(run2, clockOf(void 0, true))}
   ${run2.steps.join("\n  ")}`);
-  await medium.presentMedium();
-  await large.presentLarge();
+  await widget.presentMedium();
 }
 Script.complete();
