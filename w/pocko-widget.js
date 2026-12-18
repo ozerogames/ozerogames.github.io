@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: deep-blue; icon-glyph: cloud-sun;
-// Build: 2026-12-17 21:15:22 7aeb32b-dirty
+// Build: 2026-12-18 15:56:44 d01f698-dirty
 
 // widget/shim.ts
 var log = globalThis.console;
@@ -75,6 +75,9 @@ function describeWeather(code, isDay) {
   const [, icon, text] = WEATHER.findLast(([start]) => code >= start) ?? WEATHER[0];
   return { icon: !isDay && AT_NIGHT[icon] || icon, text };
 }
+function evenOut(values) {
+  return values.map((value, i) => ((values[i - 1] ?? value) + 2 * value + (values[i + 1] ?? value)) / 4);
+}
 
 // widget/chart.ts
 var HOUR = 36e5;
@@ -89,12 +92,13 @@ var RAIN_NUMBER = "#a9ddff";
 var TEMP_COLORS = [
   [-0.5, "#f2f6ff"],
   [0.5, "#1e59cd"],
-  [8, "#337ee3"],
-  [16, "#83cafb"],
-  [20, "#e9ba36"],
-  [24, "#e9ba36"],
-  [28, "#fb9a32"],
-  [33, "#f53e36"],
+  [10, "#337ee3"],
+  [15, "#83cafb"],
+  [20, "#6fcf8f"],
+  [25, "#6fcf8f"],
+  [28, "#e9ba36"],
+  [30, "#e9ba36"],
+  [35, "#f53e36"],
   [40, "#a50e19"]
 ];
 var RAIN_FULL_LEAST = 3;
@@ -203,8 +207,10 @@ function drawChart(forecast, now, width, height, clouds, onClouds) {
   const midnights = shown.filter((h) => Number(hourOf.format(h.time)) === 0).map((h) => x(h.time));
   context.setFillColor(new Color("#ffffff", 0.2));
   for (const line of midnights) context.fillRect(new Rect(line - 0.5, top, 1, bottom - top));
+  const colorTemps = new Map(evenOut(hours.map((h) => h.temp)).map((temp, i) => [hours[i], temp]));
+  const colorOf = (a, b) => tempColor((colorTemps.get(a) + colorTemps.get(b)) / 2);
   pairs(hours).forEach(([a, b]) => {
-    const color = new Color(mix(NIGHT, tempColor((a.temp + b.temp) / 2), FILL));
+    const color = new Color(mix(NIGHT, colorOf(a, b), FILL));
     fill(color, [[x(a.time), y(a.temp)], [x(b.time) + 0.5, y(b.temp)], [x(b.time) + 0.5, bottom], [x(a.time), bottom]]);
   });
   context.setLineWidth(2);
@@ -213,7 +219,7 @@ function drawChart(forecast, now, width, height, clouds, onClouds) {
     path.move(new Point(x(a.time), y(a.temp)));
     path.addLine(new Point(x(b.time), y(b.temp)));
     context.addPath(path);
-    context.setStrokeColor(new Color(tempColor((a.temp + b.temp) / 2)));
+    context.setStrokeColor(new Color(colorOf(a, b)));
     context.strokePath();
   });
   const wetOf = (h) => h.rain + h.snow;
@@ -365,6 +371,8 @@ var VARIABLES = {
   isDay: "is_day"
 };
 var CHANCE = "precipitation_probability";
+var VISIBILITY = "visibility";
+var HUMIDITY = "relative_humidity_2m";
 async function fetchForecast(place) {
   const [forecast, uv] = await Promise.all([fetchCovered(place), fetchUv(place)]);
   return { ...forecast, hours: forecast.hours.map((hour) => ({ ...hour, uv: uv.get(hour.time) })) };
@@ -412,7 +420,7 @@ async function fetchModel(place, model) {
     latitude: String(place.latitude),
     longitude: String(place.longitude),
     models: model.id,
-    hourly: [...Object.values(VARIABLES), CHANCE].join(),
+    hourly: [...Object.values(VARIABLES), CHANCE, HUMIDITY, VISIBILITY].join(),
     daily: "sunrise,sunset",
     ...DAYS,
     timezone: "auto",
@@ -426,7 +434,13 @@ async function fetchModel(place, model) {
   const names = Object.keys(VARIABLES);
   const hours = hourly.time.map((time, i) => {
     const values = names.map((name) => [name, hourly[VARIABLES[name]][i]]);
-    return { time: time * 1e3, chance: hourly[CHANCE][i] ?? void 0, ...Object.fromEntries(values) };
+    return {
+      time: time * 1e3,
+      chance: hourly[CHANCE][i] ?? void 0,
+      humidity: hourly[HUMIDITY]?.[i] ?? void 0,
+      visibility: hourly[VISIBILITY]?.[i] ?? void 0,
+      ...Object.fromEntries(values)
+    };
   }).filter((hour) => names.every((name) => hour[name] !== null));
   if (!hours.length) throw new NotCovered("No data is available for this location");
   return {
@@ -899,7 +913,7 @@ var drawValues = (values, right) => (context, iconRight, middle) => {
 var LAYOUTS = { small: buildSmall, medium: buildMedium, large: buildLarge };
 var REFRESH = 30 * 6e4;
 var DEBUG = new Color("#ffd479");
-var BUILD = "2026-12-17 21:15:22 7aeb32b-dirty";
+var BUILD = "2026-12-18 15:56:44 d01f698-dirty";
 var SHOW_DEBUG = false;
 function createWidget(place) {
   const widget = new ListWidget();
