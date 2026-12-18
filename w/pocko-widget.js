@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: deep-blue; icon-glyph: cloud-sun;
-// Build: 2026-12-18 15:56:44 d01f698-dirty
+// Build: 2026-12-18 21:29:35 4774801-dirty
 
 // widget/shim.ts
 var log = globalThis.console;
@@ -56,27 +56,86 @@ async function openApp({ lat, lon, name }) {
 
 // src/weather.ts
 var WEATHER = [
-  [0, "\u2600\uFE0F", "Clear"],
-  [1, "\u{1F324}\uFE0F", "Mostly clear"],
-  [2, "\u26C5", "Partly cloudy"],
-  [3, "\u2601\uFE0F", "Overcast"],
-  [45, "\u{1F32B}\uFE0F", "Fog"],
-  [51, "\u{1F327}\uFE0F", "Drizzle"],
-  [56, "\u{1F327}\uFE0F", "Freezing drizzle"],
-  [61, "\u{1F327}\uFE0F", "Rain"],
-  [66, "\u{1F327}\uFE0F", "Freezing rain"],
-  [71, "\u{1F328}\uFE0F", "Snow"],
-  [80, "\u{1F326}\uFE0F", "Rain showers"],
-  [85, "\u{1F328}\uFE0F", "Snow showers"],
-  [95, "\u26C8\uFE0F", "Thunderstorm"]
+  [0, "clear-day", "clear-night", "\u2600\uFE0F", "Clear"],
+  [1, "partly-cloudy-day", "partly-cloudy-night", "\u{1F324}\uFE0F", "Mostly clear"],
+  [2, "overcast-day", "overcast-night", "\u26C5", "Partly cloudy"],
+  [3, "cloudy", "cloudy", "\u2601\uFE0F", "Overcast"],
+  [45, "fog", "fog", "\u{1F32B}\uFE0F", "Fog"],
+  [51, "drizzle", "drizzle", "\u{1F327}\uFE0F", "Drizzle"],
+  [56, "sleet", "sleet", "\u{1F327}\uFE0F", "Freezing drizzle"],
+  [61, "rain", "rain", "\u{1F327}\uFE0F", "Rain"],
+  [66, "sleet", "sleet", "\u{1F327}\uFE0F", "Freezing rain"],
+  [71, "snow", "snow", "\u{1F328}\uFE0F", "Snow"],
+  [80, "partly-cloudy-day-rain", "partly-cloudy-night-rain", "\u{1F326}\uFE0F", "Rain showers"],
+  [85, "partly-cloudy-day-snow", "partly-cloudy-night-snow", "\u{1F328}\uFE0F", "Snow showers"],
+  [95, "thunderstorms-rain", "thunderstorms-rain", "\u26C8\uFE0F", "Thunderstorm"]
 ];
 var AT_NIGHT = { "\u2600\uFE0F": "\u{1F319}", "\u{1F324}\uFE0F": "\u{1F319}", "\u26C5": "\u2601\uFE0F", "\u{1F326}\uFE0F": "\u{1F327}\uFE0F" };
 function describeWeather(code, isDay) {
-  const [, icon, text] = WEATHER.findLast(([start]) => code >= start) ?? WEATHER[0];
-  return { icon: !isDay && AT_NIGHT[icon] || icon, text };
+  const [, day, night, emoji, text] = WEATHER.findLast(([start]) => code >= start) ?? WEATHER[0];
+  return { icon: isDay ? day : night, emoji: !isDay && AT_NIGHT[emoji] || emoji, text };
 }
 function evenOut(values) {
   return values.map((value, i) => ((values[i - 1] ?? value) + 2 * value + (values[i + 1] ?? value)) / 4);
+}
+
+// widget/icons.ts
+var ICON_PIXELS = 90;
+var ICONS = {
+  "clear-day": { png: "iVBORw0KGgoAAAANSUhEUgAAAEQAAABECAMAAAAPzWOAAAAANlBMVEVMaXH5tRz6uSD5viL5sRv/tR35uR/8vST7vyT5shn7viP6tx75th35tx37vyP5sxr7vyT6vCL6MwtdAAAAEHRSTlMAv2coFgv6Hnrj3amI80HRMBJWKQAAAAlwSFlzAAAD6AAAA+gBtXtSawAAAWtJREFUWMPtmNuWgzAIRc39ZpT8/8+OtbVjp8SEypqHtudRca8ECBCHoSGVkhrOKgLEswwHi9wX8h4QJ1U/ZPJoCroMIHshHsBiFH8xf6KYAlAMausRyAQoxSPWKwMmbD8jTnEOZ3jcsxUKidFJaTC6KLLFuFFio740GFeKeIix1g8RFm3GsuU437NISxFWCanv5VJESTg2OgVbbrIh6VeO3viLuGJGMsKIXP4oC0NkzLY8yc40ikAYC0WQ/JELqkzwiw6lotAfo2RrEJvOL4SwFGnrENubrqIcqBIgt2nLgnAECVsmbV9d9qfWsw27KmGOIWZXmlZFNSTYybX8unnW7b9KPBCW7bA4linEpGTLkiPtzX8eQJ5SwFKUeMojT6FmaRk8zetcG5VRYA3dUBq6ZxgtPMOQ4xnGLQ/Qudi6URejYVZ5SRqGJ/wVbSzHh37iBUFZ7DnxqjIoP52+NH1vox8KYfkJ0/U76AfF20fGxihCQAAAAABJRU5ErkJggg==", box: [11, 11, 79, 79] },
+  "clear-night": { png: "iVBORw0KGgoAAAANSUhEUgAAAC8AAAAwCAMAAAC2edPQAAAAP1BMVEVMaXHhzILdyIXgy4Lo1o/m04vhzIHizoTizYPk0IfhzYPezIHhzYLhzYPizYPizoPgy4HizYPu3Zrt25fr2ZQbsKuHAAAAEnRSTlMARws0+O5f4dbpyBh2hZWkJ7iEzDmnAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABR0lEQVRIx5WW67KFIAiFMzW8lBXy/s+63bPndLqg0vr9oQsG0GF4aJuWcZBK7eCNF/LjDDYjopPhExj8Ku8SOgaLP1GSGAfCP34RePF4iKZXONLcNXPG+342OOOY1w7v8oXv1X8xVxyhXXi44eh1i1/pzjcTHh/HtxOYzZO3DUPuibc6LnqGb2Q8GY7PoVqdzPFoaz0UkFfNkavwGSLLQ4VHcuMrvgTEV3yxpF/xmP0izvcn47SwnscVQV34RNiJsJDUf6mUwa7IggtrWtKq2Pbn7yEiUzZTyCgWjLUG5a/YK/NYkVXsOqke76oD3zi+ZGBFOB1DvZOoOEe7jk5QU6/OC7obcB1o7TsB9tbZun2Df6yL6Exj0BQzmanmyQZ+VWzBMhEG6s+lDv7qirxrP65xDuXDQV+ZMiVJC576Tc2pTNOkmYX1AdTOUmV6uwKqAAAAAElFTkSuQmCC", box: [22, 21, 69, 69] },
+  "cloudy": { png: "iVBORw0KGgoAAAANSUhEUgAAAD4AAAAoCAMAAACRkLnwAAAAP1BMVEVMaXHm8Pvo8Pzk7//s8/3n8v/n8Pzn8Pzo8fzq8fzo7/zm7/rm7/zn7/zh8//n7/zn7/3o8fzn8P3x9v7u9P205zgdAAAAE3RSTlMAQ8Qf9hSiVePs2TFgdQe1gc6NBsI9wgAAAAlwSFlzAAAD6AAAA+gBtXtSawAAARtJREFUSMe9leuSwyAIhaMhBjR3eP9nrbPNZrspbdHM9Pz/BI54bJqPapNzbVOlafCIRIS4jl0xvCHwrwRD2QEu/sH3A4YCeiA+i4KZHp9pZvjAd0PwPgxd4zQ611/ewQFB8pCAM7IuSi/pHuWwSV7gshZ4pZV3Op1MNLPX8WijGdXt6cGIg9q9N9Ism4ajFedZu3I7rnnXfguX5713K4IZH89ze2K7BDGGh81PKFwoobkrN+1fD3sDXrhK+BO/PXGl4pTxtZZmGGsn38sXPDQ9uBapx/MCbVfwcK16aNyF2WUpeedqbPl6HPPeOLowetZca949sbtYx1O/p0WscZ+O0JlCcWAAPn4W7RwJxCggjMt0jlrXW5WOX+4GiEiAIC5ML5gAAAAASUVORK5CYII=", box: [14, 25, 76, 65] },
+  "drizzle": { png: "iVBORw0KGgoAAAANSUhEUgAAAD4AAAA6CAMAAADfjhpgAAAAb1BMVEVMaXHo8PxFsvVFsvXq8fyDzP/s8/3n8Pzo8fxGsfbt8/1FsvXm8v/n7/zo8Pzo8Pzm7/vm7/9FsvVHsvXm7/3m8PtFsvVDsO/n7/xFsvVFsvXn7/zn8P3n7/3m7/xFsvXm8Pzx9v5GsvXu9P3w9f4L2ujCAAAAIXRSTlMA4Ery6gfxVeUc+b8TpMTUORpwMydHkQ91oNy1koFihFtSPOrCAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABv0lEQVRIx92V25KDIBBERVERFfGuq7kg/v83Lhp1LUMSwKqt2u2neciRoaeHWNZHpbSkqWUk90oAgp6HQNJof8LtAR7ZQyNGcaRFU4DZXhzdNegrZEfBWJlunmnGvA98dI8Jia+RRWW04C/vZhQj4dUobOoAkwsWL2kf8c0m/gIfEw2vZO2XL+akRLORyPGEqQlJ0+N7iri8e6JIM97LcKCKs06WF6SMy7wrlHGp9ak6/pz7kiCsbF1zvDeBTF1cPD39LvkF4ExTHHbr25UCZiAO6JKXkRkJzRe4e2a0WF132hTDwxnDjc68nwXEomFzHFLrws1xEaD+DN6fOl2kv/ROnH7R2XPps0VODE7kpoTGvc+L35ma93ixI8PYQn/Z2MQgeSPcHh03hroNYLD/syg6AD3M1YQ9lFzc40tNfVXRyPqfcrOwzeeqvoVVMFdBFd5qNbwahsGZqVBUX5PD7peoQjXcET8dsunIqRhsUdlzFfwGfmi+1mx+Z10Vtot1bVjVf2f6gZ1vVaBN28L/dq6yZQ5actaZBRoz+2l9WIdvb8PX0TToYbp97Wwx0FAuqNvqgpPp712+nljnbwLzDZeO7Q/TG6PVAAAAAElFTkSuQmCC", box: [14, 25, 76, 83] },
+  "fog": { png: "iVBORw0KGgoAAAANSUhEUgAAAD4AAAA7CAMAAAAU0snFAAAATlBMVEVMaXHf5/Xd4uzs8/3S1dno8Pzq8fzm7/vS1dvS1dvn8Pzo8Pzt8/3h6PfX6fHo8Pzm7/vn7/zm8PvS1Nvm7/zn8P3n7/zx9v7S1dvu9P6Um6YJAAAAF3RSTlMAFCjxROPqVamHotT5GwfEOXdH4mCItQVmwbsAAAAJcEhZcwAAA+gAAAPoAbV7UmsAAAFgSURBVEjH7ZZbcsMgDAABVzgFbPAjVrj/RUsmj6aGNBL0o9PpfntBSEJGiJcMYQ6DqGJcPYDuOgA7sZcYj+DwhgMjWXawn/JlgZVhrxr3aEO2p9xG7F74cjXem1WKULKTf/yuRgZcRIwONsAyWj21e4i3r2J8okfLyFUp/PlJnUg2oi/rlmYjFLun74h6OXpPtDEWawdUHbdSv9D1Uu6UbtIH8u4x7/vZgyPr0/7cnh75+dqDNQ+dryAik6i3gX3qLwtAuPZLxCpAsZo1w46Mm1LI4VR78mv4KXZXr+sgjrFeTw3UpJtWfe6agpcNmT+PLd9QuNQ3s244emKrTd5lYktb5+v+emNtTefp+9AZjeYG4ODxZ6G29ABykYbr0kNp3E/q0FMJUvzzW+iXE5mlz37vJxb7wg88PXucHzj2ofC8eCOj/ljd5TuD7MKOCyfzSzYseHVXP7u7UAcG980/ADu4vSKb2U19AAAAAElFTkSuQmCC", box: [14, 25, 76, 84] },
+  "overcast-day": { png: "iVBORw0KGgoAAAANSUhEUgAAAEsAAAAxCAMAAAClKaR/AAABHVBMVEVMaXHn8P33vCT7viP7vCPt8/zq8fzn8Pzp8fyHj5vq8fvn7PLr8/3o8Pz5tBuDi5fk7//7uB/7vyP/uyHM3u/5uB/6viP7uh36viT6viOBi5mGjZr4sBnn8Pv/vSP/sRjn7/j6viOEi5jm7/yQl6Pn7/2GjZvm7/vn7/z5tx36th36viL6viPo7/zn7/uwuMX4sBiLk5/s48v6uR/4sRjo8Pz6uR/n8P2EjJWFjJmHjZr3sRiHjZuGjZqHjZnn7/zp7e/7vyT7vyPy1JbL09/f5/K/xda4wczx9v6Yn6v6vCL7vyTu9P3v9f7h6fWTmqaWnanx9f6lrLjY4OzO1eH0zm7s7u3q6uS9xNHCydbu3rD4wTb2x07r59r5vy9pwq85AAAASHRSTlMAFSLaHf3rVebl+zzx4ewxH1WEDwf8qBaw4hbY2EcKBMh1R2H4gbCm2L5FL/VznPqh6/tmsM6Rjg5qw3uXhXa088TKL+P0Iz7QKofbAAAACXBIWXMAAAPoAAAD6AG1e1JrAAACkElEQVRIx83Wx3baQBQGYARIjJrpxgnV9GoTmmtcsxihAhgcYqe8/2NkBBJq2BkGL/IvWMw5fOdOuxqfz5XWfcz3UTmU5dRHWUey7P9/rNxWK58joO7l4y2WP9Bu7kzFZXmDjeS2UY3/kywT7GnMwnL9lkUFSLZUx/qOkZROBYkWH2EPjoGok4rwPB/BxY4DUX3nmqNBt6/PLN5omFSiVBABIwhAHHYo7OqimYPxeJw86NoOQ+JM5GZwnRkNTjC1K13Sk8zEzTG+zkF7aFDCqsqkENYwxkoAusOc/JvKZ8ZWDqKrsQ4DveG+XVYvPr9rNTdl/Xl+7fVqJcrHb6MQ9jIts1Wv1jrUE8v7fF1D+vm6pFU4UzlQuIPboz1J0oQtuq0HeRU0pcaael4q5l9U5Q1LnUsobPi8eFG0lTdaUW10cQZr6jvECHeKrCnLlidosucbLOhH0Y/AVRJRv7Aoo7Cp/iNN0t6VC+pr/xviRZOsTC+9GzlIYs7QnKSZL2FvG8ske5gUVF5s1uSrt7BUZolrwYV9klWXE0XrT91hW3O7xd4kbBTqokeoSwFcama3JKmcDtup3Sx14bBQaSYWXDXk7BBw2Gv/Q3JhxsHIBxD1WGAgfhRNmy+eJO/BiLflAC8qcMeoml2b3BjtJvYoQoKomoVNrs3FL6iQKBa2ObAhgYwyLrnjIg1nhBakjQ2dps0vKYDEMTrG5nyFuD0sfcVsDbuikFvKKcumr612eLaHpbo+l/vUpdacVlbYY44Vp0XtsY9C1tVRC+SWmHBZWYb4rNY8rf6WJrSA9z1G1ckuNxPa8sqh6gSVqUxn65MpUQO7lsaJ2bceYJFbEQi0ghdOAPVK4r33XIQP4Yb3LPpfURhUZ4JCdz4AAAAASUVORK5CYII=", box: [9, 16, 84, 65] },
+  "overcast-night": { png: "iVBORw0KGgoAAAANSUhEUgAAAEcAAAAvCAMAAACGyScaAAAA4VBMVEVMaXHq8fzo8PzV2cbl6eTp8fzizoTn8PyHj5vt8/zk0Ijo1o+Ci5jq8fuDi5fr8/3o7/3m7vvizoTk7//n8Pzm7/zm7/vfyIGEi5iQl6OGjZuHjprn8Pvn7/ywuMXn7/vhzIOGjZvn7/yLk5/hzIKGjZnn8P3izYPhzIHn7/rhzYPo8PyHjZqFjJnizoPizoPm7/vgzoTgzoPL09/gyoOGjZrx9v7u3ZqYn6vu9P3w9f6Tmqbq8PTh6fWWnant25jr2ZSlrLjU2+jp7e7s5Lvu36Tb5PDI0Nzp6+K+xdLs4a4khnIMAAAANnRSTlMA6+EIFebcVeX96fUT+zHxeT3HH8VgpSVH+LDaR9j6nISRtet8eourRy+4z8NqlLJRbjrjXc1us89BAAAACXBIWXMAAAPoAAAD6AG1e1JrAAACL0lEQVRIx6XWWXuiMBQGYFmigKUsIu5d7LR2b2cLmywurXb+/w8aRJaAMhOT78IbfN7nnENI0mgg6d036NObNSWJXtGlyLKatMyVFFpxdEpm1t4pVvhGxzzuGSt8pGsqZSj7+iFlTM2cOw+a1vm/o4e5I/WqD7muwQJGUQD7pPL/ZO6LcqzotaLcsbIL93FFcMnjlVNtTJvIEI0IurUM10QYq/0dedQFsBrmsratNupYTS5/ojLwMPLP5+HL2RHnW1RyIr1rGobZ5RvaMSaGvoKBMDyUXkvOx3YVD9Z1ZTBl4fH4C9v2hH7VeUPHvJ472d8dp8ZxP+04wvlZ/6WPlDWLUAZiRL6InUAQBh7a4FXh/MFioLvcFRTsfmxvlEG/ive1gnjx7SLBc+rw+XJei5hO0liWm/MUytfhFpOBzgZxvOtsAbVPbAvCJdrYsPJhfMzJHOGWKxWE77ioY9uDUToiPTrR2ZScuKQ9xDdDa72ai9hz/rIr0O/08JK2+MOJHd//3Czsw5f/wDrwxDj+EpG822QfZyFBHH9RWUSGC4lSQEk9LYWMSXeQfD5PhOXE+3764oLRbjoAEictKFk/7zK5k0wo3WTvHHLHuRCE0fV+K6NykONMpXBcs3DGCkU9auHwFO9LGSMnmEHusBzijBnidWiWjtSpSOiA8n2In5B9GUyrcsbzE4KKXEY9vEyZ4NSSZHZ89E46ZYEiOniRFTBRubqbWUdrYeZdO7hw/gU1IdDyVB2TfwAAAABJRU5ErkJggg==", box: [13, 18, 84, 65] },
+  "partly-cloudy-day": { png: "iVBORw0KGgoAAAANSUhEUgAAAEMAAAAxCAMAAAC2/uSLAAAAyVBMVEVMaXH9uyDt8/3t8/zq8fv7viPr8/3n8Pzp8fz4vCTo8Pz/uyP6uh/l8Pz7uR/5tBvm7v/o7/nm8Pv/uBv7vyPn7/zo7/zm7vvh8//5uiD5uB/m7/r7vCHo8fz6viTn8P3n7/zn7/34sBn5sxvk8f/6th36viL6viP6uR/m7vzn8Pv4sBjm7/v6viPn7/vm7/vm8fzy1Jbp7Ovq48/v3LHx9v76vCL7vyTu9P3w9f70zm7q6uLs7u35wDL2x07t37Pu3azs48fs48kaAEETAAAANXRSTlMAGPb9693wVeUh4A6qE1bsGsVHBoZ12D0HefwvyM2vjLV/2pkkRS/1bWOavKS6oKhbL/XyQoZ7XjwAAAAJcEhZcwAAA+gAAAPoAbV7UmsAAAIcSURBVEjHxZXZlppAEIaRzbYFFEVARsd91DHOkqQExuzv/1DpVppNiA1c5L/y1JHvVNfylyDk9DSxhKbSfL/VlPHo+53/x+gWMobDCoiJvytgdJTthj8L3/fH0W/L33YZIolyyEogQ+MpQShVWkQhu0ykVRVxgUwyASOL6D84Tv8eZKwY9CWb1UHb0W+7xyNDuHsTI1lVEZ6O7nIEY9k7nU5eb5VqqjvDYghXhRJ60e/kQglU3jIeGMcWIS0Jvf0zC4YgkEMU28uQl/xcjhguT4l6xiU2ukUAiC+ljE2cxvePX7+/vO51wSlCAKiLnF9oVBYp4ooRfp6lEEJSP/MzFEt+yK3KRST1wxXxcQ7YX4OghBFOM4zVBbElA65dEd+AQ+ogA+lQ0VaOPYL4wYWA0CyuaYfW9Ax8QiWjpnmcL7l9TGIjS+8PJwKCWcmEtCa8TwGYF31vkLrqMjejoKjEtR4FYY14EQWNocZ3JE7Dz/hUhFBagykSuWs6ym8sRbybKvBLQth+Tm9Nd+srX3EAFRXI85Q1bqx3DDUU4HQqZgi1hNYx4k2th4DQdhljWjMNYoysQfxzcSscMdpifQbzxVlQn8GmrREjOjeLBgy2OQO1QR7RsdEb9CV2RbNBb9mQDeS6CCkxkrlUk5E6Erpdb9rldmpx+3aNTEI5a2fuK6qaiohvLtV6jmVVCvgkqcheuEVXau20eeXExfwLcTeFxZAsumkAAAAASUVORK5CYII=", box: [9, 16, 76, 65] },
+  "partly-cloudy-day-rain": { png: "iVBORw0KGgoAAAANSUhEUgAAAEMAAABCCAMAAAA7SJvkAAAA5FBMVEVMaXFFsvb6viREsvXq8fv7viOUzP/n8Pzo8fz4vCTr8vxFsfXn8Pvs8/39uyDt8/3/uyNGsvRFsvZFsvXo8P36uyD7uR/n7/xFsfVFsvXm8Pv/uBv7vyPm7vtFsvTo7/lGsvX5uiDn7/xFsvVFsvP4sBj5uB/n6+3n8Pzl7v/5wjnn8P3m7/xFsfXn7/1FsfX5sxro8fz6th36viPh8P/q7ev5tRzm8PpFsvT4sBn6uR/m7/v5tx74sBnq48/v3LHx9v5GsvX6vCL7vyTu9P3w9f70zm7q6uL3xELu3rDt8fXs48jMeUOcAAAAQHRSTlMANawP6d0GVeMh73+h9Rj8Dltp4xbDVtm6+kcGhD2ruo53dVAkqfwpxh0vjGHUf6DpzkX1EfzxMkbckVFq0fJCaYYEDQAAAAlwSFlzAAAD6AAAA+gBtXtSawAAArpJREFUWMPFlWt3ojAQhlERI4p4p94v9a7Vql1bbbsNArpt////2QSJioY1gT2776c5HOZh8k5mEIQLjQpVIajChpH6C4z4/2OkqYxKhQNRMFoURjy6XLBXYRhHyMZYpgnCMDh6VD1BKsXRCRHlaRGGvLmepHgRNqTgelB0I4bPtdrwFqQVLeKTLDbd7hvOTRcKBCFNBgDIsgzAvJ2/WU1xvdput73H7llTpTFQLHiQpYLk041aHrcH9d6PF6amKfBcKpj8sQqCQBBizkSElxKT3ojKenvSqmg/a18jIFS8IYsVARi7z++fyUleqNEQEMrTi30RxqoiE7sO4dfn/suCFvKv8QPSJfYvRsUWKr1wQOz2JnnVND0Y1tzF2NiI5YjUsfP6tvs0ZRckjoVb2erhgzAhoDWgexrHrd1DNgGPq9btbXdfjAyl7LFG1r1vRgQ0xx43JPXOehQIG7T8IvI1LwZhoK0VRluCmUFpDF58mAGYGUkaIpoqz4HC7Gn7cmIxYjSQIbtUALTk+dSkl0b0A5iQU6bYOFuNi2ofQB8ywfNZKQML+hI4nScm+0NAS5MIY+6zDDQ4pEFDAH0LOIxXxT9DdGwdm/4Z5LYFYji3fhqAQSanHMAP0/nZ5AP05bjiBwF6Sy5ZWQxqKVJD9VvGaXSfNH+3XYydDW5e81GJJbrXmZQUeUtRwNWfqt/QRFk12aTKQJtKtL9UvxZj1GstL/wLde4jV1HoReJBvJT0UsiOsrqe69hRU9cfeCB3uq7P7CiHogQOIiUU3XMwcoQR0QkjpPMxaJlZHHU47KBkIjv0EocftExs0QOHHbRMbFGdsy0XmdLRIo621CnmZny3xc7M4CjEzqBlJnAUYWfQMusoyAmcrbUzZ8dMbPMdByNUIu/jipoCqSjLNbazpnP0TD3h3M1s3QPxG05rBYqJXN71AAAAAElFTkSuQmCC", box: [9, 16, 76, 82] },
+  "partly-cloudy-day-snow": { png: "iVBORw0KGgoAAAANSUhEUgAAAEMAAABGCAMAAACg2dnyAAAAvVBMVEVMaXH/26L4vCT6uyHs8/zp8fzq8v7o8fzt8/vr8fvo+v/r7/bq8vvq8frq8f3r8fzp8fvq8fvp8fzu8/r/uyHs8vvt8vvt8/zr8vz9uyDp8Pzq8v3s8/rr8vz7viTq6+b5tBvq8fzp7v/u8/r7vyP5uiDq8Pv6th76uh/6vyn7vyPr8/z4sBj7uiD6tx76th36viLs48v4sBn7viPy1Jb6viTx9v7u8/z6vCH7vyTu9P3w9f70zm7u3rD2x05nwNvpAAAANnRSTlMAAyGt8eUWVf3qBz1HxR3XpCng9w2Uu/h/GHSKMs3a/uy0Dmvhd2JUwPmEXJ5kzkUv+9yOL39ZDxbXAAAACXBIWXMAAAPoAAAD6AG1e1JrAAADJElEQVRYw8WYi3KiMBSGQQMSLiKggtdWrbdata3dHIF23/+xNkEQUFwj7Mz+44wzZ8LHueUEEIQLva9ehaqq+37vHzBq/4/RLmSIbX6CuPLnBYzaeL3n98L3z5CDv47vXnvx/V/8jrymkPb2PUWMHykRg2xzlt6jiAiyyxm2eURzqGlN8Q5kPl6y7O4P9bctu7a9WiUIdWHYEkZIskd9+a43y8/nI9XzW6ao6sB2Q3JSqEitO5R5RGDanSGa6ZKsFGnzVy/OiONxFdsWmFwKd27nRfxMEcfnZWTrXyMIQa2bjP3ZjfX3z8dHayELWhGCQryLeVFneqXuvSWEnyclJGHoSsYTKRa2coydH4m6vjohvp+CZGkQ3GCEoxzjECHWtMHrMYJwCOk5SI2JlXLOEL+5ECQ0inNaozn1+RCESNMbI4xG4nAyLoJJx8jn8YMTQYLBjQ7p7XhDIWRSdP2S5lXG3IxuQUJf/DqdEhIvoqAwbPA9xmgVIcY9fSS53DntX+7YMUV8GYjwS5Fss5PdNe21P9ZsIA8qwJPMUNsfvmxSQoE9zLhihKSUpDSeDSqHIKGpJoxRSTcIcZMC8ffFteyY0XDLM3Cc1kFQnpF0WyVG58TwKjCSnaOjCn7Eh41coS7nqWhUqG3SZDoui4B0kEyUkgwp3bpTs1y340Zm48pmiV4NcX6cqS3pUVdc++qksiY2RkrAJxdJpqcWnVKW1uCVdv8RUeQ23pTmFByGFjIeoXigXC+fATQ5r5cnHdkDEBvdRbZsrSZj6N0+D2MDgLoABoCdGnUAhxrpD/EwphM4CTWyfsRGZ8YXjY7pYmWSr54mMYTBmRHdjO7odrIPXdooMiotmQvBwqCr6U2jFGtRXZXI6AKYXL2hON4AYGhA9LBjAsuA5TiDPoDWhRFXLE1ZYLUVLFWgO8IBOrlVZoz6w5ry9tgMMPvr0PApQzcRO4ka4Ewf6FN1Fh1ftEeQCzZNEHvzERdaiffvZjduCk8USksc0HoA1it8QRiemoK2ilqaQRHYBZP6sijN8PBgSusy7NpWpS8iUX9UlAGbygz1Xhh/AO8Nsq9hb+aoAAAAAElFTkSuQmCC", box: [9, 16, 76, 86] },
+  "partly-cloudy-night": { png: "iVBORw0KGgoAAAANSUhEUgAAAD8AAAAvCAMAAABjV+J2AAAAeFBMVEVMaXHm7/vn8PvizoXr8v3o8Pzt8/zn8Pzp8fzl8P/m7/vi5s7o1o/n7/zizoTk0IfhzYLfyIHo7/zizYPn8P3m7/zo8Pzn7/zhzIHn8Pzo8fzgzITjzYTx9v7u3Zrt9P3w9f7q7/Ps2pXp7Onu36Ts5Lzs4rLp6ttr3uOiAAAAHXRSTlMAQqHf8OH6VecWKwf1d8rpgiHYs4hgwrVDx89ln7CT1cUAAAAJcEhZcwAAA+gAAAPoAbV7UmsAAAGZSURBVEjHpZbZgoIgFIZFgUBzzaWaAdGWef83HK00MJ3B43+LH2c/4jia0qMDV3rw4hhOR3ErZQTFk56G84e9fOiwDQfyyYDD/D/GAy692Q+4jxBf5qMRl3E6PQyKE2EYY0bOIf/PvGyTCZ0TqsRTijKX/21+GgDKqNBFSfGBB57O77+0o4KJqbD74f5eGg4E40n4ic9ckLQG30aFW5ZuwR00h3cX5Cb/bfDXn6ZLmOpyVRExL+abvafjt2bItlD1Aq/Oi/ZvjbAQRgvx361woUqd/3rn/yLsRPQ2Ssf2u1FL3gzAW2te1Pns9Da2vKjmGvhqz5dz68OeNwvQTWC7kp/MQOq18n5pauv8hdPl713sg+94RjJXnwKfKLFSilVjF3EiAFJkcOGkBEivC3YYhguVPZbVGWi+26d9ITgTYJHefQrn+12W13C+76Rcwfm+k7fyCG/gw235f2yy04b69Q2EwA7Uz0VQQSv4WuQ8g5WA7YYBzgA9qNh7DQUuW+sCJcZfxK+6ZxKt7UQxy8Jg+hLx0c5W7+fcL7m739WQZgkMAAAAAElFTkSuQmCC", box: [13, 18, 76, 65] },
+  "partly-cloudy-night-rain": { png: "iVBORw0KGgoAAAANSUhEUgAAAD8AAABACAMAAACa9V/5AAAArlBMVEVMaXHo8PxGsvTs8/1GsvWDxOqfwefn8Pzp8fzr8vzn8PtFsfXk5N3m8Pvk0Ijo8PxFsvbo8PxFsvRFsvVFsfXk8v9EsvPm7vtFsvRGsvXhzYPm8PtFsvVFsvXm7/zn7/zo1Y7izoXfyoHizYPizoTizYNFsfVFsfXp15Hn7/3n8P3jzoThy4Lo7/zn7vzhzYPx9v7u3ZpGsvXu9P3s25bq7/Pp6+Tu36Ts5Lzs4rJezcnmAAAAMHRSTlMA4TD4VgoEVefvoX8aK+nEadT+47oTFT2rjoRH+UJgtfS7K8vhqdSg+X+M2Uxyd3PyiegPAAAACXBIWXMAAAPoAAAD6AG1e1JrAAACVUlEQVRIx7WW7XKqMBCGCYgGRBGtolZFq9bv04Sgtfd/YydRQELjzBKn76+dgYfsvtksMYyCvKOhr4/1qt2ua9PLdkLpQRcfC5rShR5dX88FTZO1Hr+44zTRW3+c4pQutaxrZ/gT/7xWGHrPd2aZ5Hz7o/zQnvkIO46DUXDylPjxsTxNxiV6jyySycJuX7U8LeggpRkGD1qIodnvvVsV+flX4dEMk7Ict+zDcV7k6crOn5x+47wIt8R/JRK/Xcxc33dnfSNU4TyDncyvJf77crYYL9TCESJq4Zbce0X+ema5V+wJz4Kn61/PBCDnXWreB/8DwgnxJf+3OQ/ECSq2kZe335UBeUsq4JDxFyBO2F4yYFsxfUIi6YykDfwN533V+NDm0wEA51npDHirhP5czgzM/ytPsNUFnjzn+TByi6eghRipKIajfJx5iGiIoSwFnxEtpR9oOERTwW2YBbo4scRGeFibJ0ikb+nzYpbtmT7PTi/yvJN3L/Lvzgs8/xn0X/D/Nor9F/ZPNJB+AekgiHQdTAd5P9D7gNPIDnCg04P4MYZsF1dNwULSX6QV8WsSA8pycLCzyzeZVtiAKuwbf6lBbZBGZi1L05yC7/bTSTwxb1GnG/funxrF8acN5N/iON7coh6PmreMujyqAflexg/ijJ/GcF5FdURkAstXULz8eAI0UEUJSz6B5asoYcmwgv0lyu5mlgDtL1FmBftVVK2C/SqqyYMusP1U1JBHPQO+fXdqk1PC0jcgb06yd0UmIyPLpAM+fptRenxrw+a95+qd4RP8P+W6k5UXZiPkAAAAAElFTkSuQmCC", box: [13, 18, 76, 82] },
+  "partly-cloudy-night-snow": { png: "iVBORw0KGgoAAAANSUhEUgAAAD8AAABECAMAAAABZB3vAAAAh1BMVEVMaXHo6ujq8vrq8f7u8/vt8vv88OHo8fzp8fzr8vzjz4bm8Ovr8fvs8fvr8/vr8fzr8vzs8vvp8fvr8fzq8fzs8vzq8Pzt8/zp1o/hzYLizYPizoXo8PveyIDizYPhzIHgzITn04zjzYTx9v7u3Zru8/zu9f7q7/Lt25jr2ZTt4Kbs5Lvp6+T9EsWMAAAAI3RSTlMAFCwc9f0DVePs5Ag8tkbXym+kwWCPfIb2grPGmyfTQ2XvnyIFAHIAAAAJcEhZcwAAA+gAAAPoAbV7UmsAAAKpSURBVFjDpZeHkqsgFIYtaEBR7G7alouYZJP3f74LtogxK+I/O7MT9INTAQ1jJPPLNbR1Pniep82fj96tqj518b13rbiOerR7+BB0dT3o8R2uy+87XNP+L6/HK2/2BdvC2H6fmc/rkz9PH/pZCiFCCMIoNueX/xnw6raf0DkEtJcDT3MzHJ/L8wKQzMTkSbczZK+580Z49fE9epQhOhU6uX+YLyLgD0/iV5xSkEyTd5P42zFL0jTJTAPP4dyCQub/Sfzv4+LUlNYODCCdF7Tk2huH736p+9dq9oavo7fr3y9UQSh84/+vEk5pOua/h+KvFHEKx2VkDvm/O4o8kBz47PmHIk5ZPtu9quZTGkg94q2L3jSAvQHavHu8rePrSQ+YfPO988JVjl883fy9h7rxYhuA5DTuAgsyulI1CoYqsiHVUD00YlRTLUG7wXeIaoo0m1mki1NQaHvfeSDMB/o84iEsmT4vKinfwNcnwyi28LwTwg3+M54Ac0P8m50s3ZA/cdqF2vXH2o0gcHSXb1vQJHoNhHZ9AxMdC0YnsZ/AtSYAKJ0iVkAgcJiaHARJ4U9vMhbeqQqbf99nlQdnhUHwOmihSHWGkjmvr8aM2QqsGZzskjF3l46uen6S2IIPg3iJzxgDKWP8jzwHQz4YNINgef0uR0NxNet3gyBe9iBEIsOBnKEQCjxViEBI2hLJxxPgqB1MFicIhen8Tb5Y4w5ucsd/gmaQLObeAQWPP05ZUwOkOastAEoefxws84ZtGiJ/huWLigPiruQatt3m3/JV6idmSPzLubucDwkQTuwYMBXrz4+bk5nHjHekCLwoJTfDK7+r7K4UQKH5VeuWYkOQr8srZEXdbpH7WjzHocOI0/q/XgUqfR5/K518cawRkO/KGj5km3h/yfT/axkkx0XVcb4AAAAASUVORK5CYII=", box: [13, 18, 76, 86] },
+  "rain": { png: "iVBORw0KGgoAAAANSUhEUgAAAD4AAAA5CAMAAABZGmjOAAAAdVBMVEVMaXFGsvRFsvXs8/3m8P/o8Pzq8vzn8Pzp8fxxwfzo8PxGs/RFsvXm7/vt8/3o8Pzm7/1FsvXn7/xGsvVFsfXm8PtFsvVEsvNFsvRFsfbm7/zn7/vn8P3o8Pzn8PxFsfVFsfXn8Pub0vjx9v5GsvXu9P3w9f5tkGvDAAAAI3RSTlMAYXz1FuHuVecIxi5OOfzWJuN3jLpH+hWrOWCiiLir1KCaQg5T+Y8AAAAJcEhZcwAAA+gAAAPoAbV7UmsAAAHOSURBVEjHpZfbmoIgFIU9gYhnSzPNDh/g+z/igGk1iTMbXFf7wh82i7XNHOdfFWmdBo6Voo4igjEmiFbGS0QX5I/sqTEjvdkCae6zT2WoM6A7wr6FH2C6wmwtv/8bCrqe0r4LnJQwnfDlL/iqvBqlTQNiepFikw6RWJ4SYgMfcwOvdO3XG/cEotlI9XjOYELa9IQYiPva7imQZkJ7dwiKs0F35WQXXoBxrfXw3cd17muKfLB11ffOFDO4MoLyx0fyCySYoQQZlvAEiFlIoHTOy8ishAqjsK5HN1KTYrm5DH9llLZ1+7J33x4nqXMR9rgM0C78sQuX6a/9Xc3vcV69tuiOi5O5qbF179PgD5nt5tPQBZaxxeE8sbnF/iN5vXSiKzFtwEefPxbFVX4BZQKmDJO8ilbfXyFUtt9pIJ2S01zFydLjOYmAdNLwJp4ql/PyudKB8xuQP3LO71NVysqb+mlklcDwcsFPfMHPHIzrIFdVMQjXQfLovIGdXQcpO26wo+sgZUcLN/4LilRDB7jxb2jyMFaVC/sLoIEmO85w493fHnqqMjX+DbWyKGFHf0P3F6TcPMLwuFkeTV52e2DnJHU/zPPqtt58YK/doH8A9Y8DqryQ94oAAAAASUVORK5CYII=", box: [14, 25, 76, 82] },
+  "sleet": { png: "iVBORw0KGgoAAAANSUhEUgAAAD4AAAA6CAMAAADfjhpgAAAAclBMVEVMaXHs8/3o8Pvo8Pzn8f/r8fyZ0f7o8fzp8fzt8/zo8Pvo8Pzo8PtFsfWb0flGsvXp8Pzr8vzm8PtFsfVGsvVGsfXp8fzq8Pvq8PxFsvXn7/1FsvXu8/vm8PxFsvVFsvVFsvXn8P1FsvPx9v5GsvXu9P39b0+gAAAAI3RSTlMA8SbEF+oHVeP5O9mfNRFhdM1Hp0yKqWS3u4H5j1x35NONJAQvbAgAAAAJcEhZcwAAA+gAAAPoAbV7UmsAAAH4SURBVEjHpZfrlqsgDIUVBYOo1V7UqdPOdDDv/4oDVj09lU4j7j9di+VHyCYBGgRvxdI0jQMviSYC4GEIUJWrpxA3kHqShGzdBKn6B1shXFbQDdfP4hmZLpe01uEbvrhkUVQ3cZC6aMOf/4DjGiSaJCW0oN3i7CWdAM424Qscq1f0hWuCwv2LfSLRWkduXNFoDYUz8ZCIu1cfEWmNNxcOVFy3ri2n4y7vGN+E06Pjsu73FUgyXj5Hjugrt20PKnuofAaoVwp5G6/3/L81pGO9oPYSDAlcQu0pJQxe+dJalr6Zj+FNo0l/3BxcZ/THTQHdtuDZtuhZsA834OdNzttjK/LHwdTNnm9I3aj1NQ+GpiuUH8+TsWOVT+Xx+dARNV+7AKkeLwtWKx5KpEmGoM5i8f5KqPJ9p5H0c1zeoflREOlj13f509ip77+J/Eff94enB1Nnxo40/GuJ5z0ZL+yn1+kOuP/s7NgPCX+M1MpkSr3vaLk/RpL4OdvxTUt9itRUpTA4qyvmsuMv422kClFJrEwlN8Iu6LTO+BTGEq+LwY4d7S/AHEl82h6yXT3YkdONt5Hi7N6BvBns6FcYnw/3NkqJ3EyQHMzQFy316xQpw5YZ5xsuU+vmBw3Pu+nT+L7vIh6m3FEb7nCa+xXGV9T1sPPpfJa8MewXwwsCQFpa6hEAAAAASUVORK5CYII=", box: [14, 25, 76, 83] },
+  "snow": { png: "iVBORw0KGgoAAAANSUhEUgAAAD4AAAA9CAMAAADCiyrYAAAARVBMVEVMaXHs+//q8fzs8vvp8v/t8/zr8fzo8fzp8fzt8/vs8vzr8fzq8Pzs8vvr8vrq8vvr8fvp8fvq8fzp7v/p8fzx9v7u9PzUZByAAAAAFXRSTlMABsa4F/LqVeP6i9V4ZC9HPZ8jD6rfLBJDAAAACXBIWXMAAAPoAAAD6AG1e1JrAAACA0lEQVRIx6WX15LDIAxF6aYZV/T/n7rCcXacmF2KNXlicoLKlVAIKdoa5lmQLqMj01pJqTXzzT9BrZbxbUYvWxM9OxOvBnpooEcVv00t1bS/0zHKAr8NC2P7KMico5H3/8Bi1waONHEd86bCn/Sg4TdN8AceXUOucu5PeTpU0TGyPO7q6Kiz6hlkJZ73nlXSEWwO17V45LmSP8NXVY2zR7fDXfcT06Ya/5a9YPWep7bXbrkoP2iIjQaKi/acf/gQGvXyLd61Saz31qUNnXI343sjP91H300/joPLQj+OAnqEL8Q/wyf5yPknmU9jiz0oHOpmUg9CR+O9ydNH022dslXnay9cj/LU79Chu2oNwOjrY7HuuAAZqDOjtPP0e1LPQ6317mlVC5XMPCNBMlqHWzD3b44AFR4LvggLQAc+XrbDfVkTPnFf2uUAJAdgAJcVZsJk4yF+ZAHf+FkcOVxvfx+ORfcnlSrLPwOddaLZWqbdSxl2+1huX4dLKXtTchG/iFcdmZyPopn3oSvV3EiPmZ8ZHLV3kKJdjbEeD3kRJ6sgqXAkUILFN2kNokSIV93XmoXegzrUg6EiPjmZntIBzFb7B+R4erH22IMp5eNxOLdJfz0lID3t6x2bBoCa+uDgzuFgu27H2JUBZ16xN5tXdsPMB65D7+Qw+fW3PoDxCU5LPfYDkeydETS+fVgAAAAASUVORK5CYII=", box: [14, 25, 76, 86] },
+  "thunderstorms-rain": { png: "iVBORw0KGgoAAAANSUhEUgAAAD4AAAA7CAMAAAAU0snFAAAA21BMVEVMaXH0qiro8Pzr8/3m8P/t8/3Aztrn8Pzo8fzq8fzu9PxGsvRFsvTn8PxFsfdGsvRFsvXo7/zm8Pvn7/rn7fVFsvVFsvXn8Pzn7/zn8Pzm7vv1pyHzrC7n7/zl8P9FsvXn7/1FsvXo8Pzk8P/o8fxFsvVGsvX0qSj1qSfn7/tGsvRFsfTxqSj3qiNLsu9GsfX1qCXxpij0qh+9rGjbqkbuzZ7x9v73sDdGsvX3rjPu9P3w9f72tUj0zYr2sT3y7eb0w27y6+HqrDj1u1feq0JxsML00pmZrZPPrFQb0szHAAAANnRSTlMA5eDwF/gGVeXq/mD8pQ2pMthHL2Hbu5R1xj0q9bUjg4FDwRDOdlHbqlGPHslk9IuAUxjwwhpk8XG4AAAACXBIWXMAAAPoAAAD6AG1e1JrAAACgUlEQVRIx7WWe3uaMBjFIQgGFBXFekNrvRRbnW23PRGhda29bN//EzUEQpkSfHHPzl88yM9zOHkTlaSTGrX6/ZJ0ljS7h7CuKBjNuoW/QusgNSCRAhWb00J031JJWga2C9C2Tg6ld8B095gmRDHzoaltTiamXZL6WTTlxzlwycS0q4DWNEQkW3pLSN9ggz/lGwI8mBXoKit+M5tugWgSTLJxi8CEM6enrADx7PQTIE38zNlBUJwMs5Ycg/Gs7kZgPOj9k3twPPfNGVbB1XUPnXsKgcvAyOqkJr+FDFJQvj7kZ1cJkTPkozhALyBnCY8KDevRClgaxWdnmhOidnPX++Ux1qugWkRPGPF6P203TNtn8cE19oX4Y0Rvdr/EA9QR4i+7E+bh1hW78+xC83D6m8qJ7GJz4o/FzfPsYnN2bPXys+eYE0TnpqnnZs8xN9jGHxo52fPMMdt0UysQZ88x18vxjrVUUfbt7inSx6FFoCeHjmbqgSA718fhdkHpH4vREOmK4X+Jz0y89q/pz1QFW2Pt8KTul1OS0/RGttOf3Zz8nzb4C3ceivyjWl4v79PZnYUkNa40IH1V9dYr2XVd2Yle3NWkO89r12D4hed59fDiWxRBHki1Kr13DcPXHF8w3LmngTwwXgsfnYdXLou+oleV8F4D9uqJE2tf/k6vbumtKqw75rQMF29P6f0Dr6MNe/XEiTX3g91r8zpgxbfj5rZvDGLFX8LwxIk2t39nUCN8nwqs+MRJ3ux/R1CB4hOngbP9E0OXYR01ePEN1tzbOobq8OLn3GnhvHMobPMChjeq8aPuTwrdSjx8Bbrh6ncs8Uqr1OfxpM3rFamYBgPp/+sT8YybbEgP0J0AAAAASUVORK5CYII=", box: [14, 25, 76, 84] }
+};
+
+// widget/weather-icon.ts
+var SQUARE = 1.5;
+var images = /* @__PURE__ */ new Map();
+function imageOf(icon) {
+  let image = images.get(icon);
+  if (!image) images.set(icon, image = Image.fromData(Data.fromBase64String(ICONS[icon].png)));
+  return image;
+}
+function drawIcon(context, icon, x, middle, size) {
+  const square = size * SQUARE;
+  const scale = square / ICON_PIXELS;
+  const [left, top, right, bottom] = ICONS[icon].box;
+  const rect = new Rect(x - square / 2 + left * scale, middle - square / 2 + top * scale, (right - left) * scale, (bottom - top) * scale);
+  context.drawImageInRect(imageOf(icon), rect);
+}
+var boxes = Object.values(ICONS).map(({ box }) => box);
+var ALL = {
+  left: Math.min(...boxes.map(([left]) => left)),
+  top: Math.min(...boxes.map(([, top]) => top)),
+  right: Math.max(...boxes.map(([, , right]) => right)),
+  bottom: Math.max(...boxes.map(([, , , bottom]) => bottom))
+};
+var pictureSize = (size) => {
+  const scale = size * SQUARE / ICON_PIXELS;
+  return new Size((ALL.right - ALL.left) * scale, (ALL.bottom - ALL.top) * scale);
+};
+function iconPicture(icon, size) {
+  const square = size * SQUARE;
+  const scale = square / ICON_PIXELS;
+  const context = new DrawContext();
+  context.size = pictureSize(size);
+  context.respectScreenScale = true;
+  context.opaque = false;
+  drawIcon(context, icon, square / 2 - ALL.left * scale, square / 2 - ALL.top * scale, size);
+  return context.getImage();
 }
 
 // widget/chart.ts
@@ -114,7 +173,7 @@ var LABEL_SPACE = 24;
 var PAST_ICON = 36;
 var LABEL_EDGE = 7;
 var ICON_EVERY = 4;
-var ICON_SIZE = 15;
+var ICON_SIZE = 13;
 var ICON_MIDDLE = 0.585;
 var SIMPLE_ICON_SIZE = 20;
 var SIMPLE_ICON_HEIGHT = SIMPLE_ICON_SIZE * 1.15;
@@ -129,6 +188,10 @@ var UV_COLORS = [
   [8, "#ff6257"],
   [4, "#ffd43b"]
 ];
+var DAY_LIGHT = "#4664a0";
+var DAY_ALPHA = 0.2;
+var TWILIGHT = HOUR;
+var DAY_FADE = 0.25;
 var CLOUD = "#364050";
 var CLOUD_MIN = 0.05;
 var HIGH_CLOUDS = 0.5;
@@ -184,6 +247,37 @@ function drawChart(forecast, now, width, height, clouds, onClouds) {
     context.setFillColor(color);
     context.fillPath();
   };
+  {
+    const pixel = 1 / Device.screenScale();
+    const snap = (pt) => Math.round(pt / pixel) * pixel;
+    const lightTop = snap(isSimple ? simpleMiddle : 0);
+    const fadeRows = isSimple ? Math.round((bottom - lightTop) * DAY_FADE / pixel) : 0;
+    const solidTop = lightTop + fadeRows * pixel;
+    const dayAt = daylight(forecast);
+    const drawRun = (left, right, share) => {
+      if (!share) return;
+      context.setFillColor(new Color(DAY_LIGHT, DAY_ALPHA * share));
+      context.fillRect(new Rect(left, solidTop, right - left, bottom - solidTop));
+      for (let row = 0; row < fadeRows; row++) {
+        context.setFillColor(new Color(DAY_LIGHT, DAY_ALPHA * share * (row + 0.5) / fadeRows));
+        context.fillRect(new Rect(left, lightTop + row * pixel, right - left, pixel));
+      }
+    };
+    const shareAt = (left) => Math.round(dayAt(from + (left + pixel / 2) / width * (to - from)) * 100) / 100;
+    let runLeft = 0;
+    let runShare = shareAt(0);
+    for (let column = 1; column * pixel < width; column++) {
+      const left = column * pixel;
+      const share = shareAt(left);
+      if (share === runShare) continue;
+      drawRun(runLeft, left, runShare);
+      runLeft = left;
+      runShare = share;
+    }
+    drawRun(runLeft, width, runShare);
+  }
+  context.setFillColor(new Color(NIGHT));
+  context.fillRect(new Rect(0, bottom, width, height - bottom));
   const isFloating = clouds === "floating";
   const cloudMiddle = isSimple ? simpleMiddle : isFloating ? bottom - (bottom - top) * FLOATING_MIDDLE : top / 2 + 1.5;
   const overcast = isSimple ? SIMPLE_CLOUDS : isFloating ? (bottom - top) * FLOATING_HEIGHT : top;
@@ -311,16 +405,13 @@ function drawChart(forecast, now, width, height, clouds, onClouds) {
   }
   if (isSimple) {
     const current = hours.find((h) => Math.abs(h.time - now) <= HOUR / 2);
-    const size = SIMPLE_ICON_SIZE;
-    context.setFont(Font.systemFont(size));
-    if (current) context.drawTextInRect(describeWeather(current.code, current.isDay).icon, new Rect(x(now) - size, simpleMiddle - size * ICON_MIDDLE, 2 * size, size + 6));
+    if (current) drawIcon(context, describeWeather(current.code, current.isDay).icon, x(now), simpleMiddle, SIMPLE_ICON_SIZE);
     onClouds?.(context, x(now) + SIMPLE_ICON_HEIGHT / 2, simpleMiddle);
     context.setTextAlignedCenter();
   } else {
-    context.setFont(Font.systemFont(ICON_SIZE));
     for (const h of hours) {
       if (Number(hourOf.format(h.time)) % ICON_EVERY) continue;
-      context.drawTextInRect(describeWeather(h.code, h.isDay).icon, new Rect(x(h.time) - ICON_SIZE, iconTop, 2 * ICON_SIZE, ICON_SIZE + 5));
+      drawIcon(context, describeWeather(h.code, h.isDay).icon, x(h.time), iconTop + ICON_SIZE * ICON_MIDDLE, ICON_SIZE);
     }
   }
   const every = hourWidth * 6 >= LABEL_SPACE ? 6 : 12;
@@ -338,6 +429,27 @@ function drawChart(forecast, now, width, height, clouds, onClouds) {
     context.drawTextInRect(text, new Rect(middle - 16, bottom + (isDay ? 1 : 2), 32, LABELS));
   }
   return context.getImage();
+}
+function daylight({ sun, hours }) {
+  const longEnough = 2 * TWILIGHT;
+  const days = sun.filter(({ rise, set }) => set - rise >= longEnough);
+  const stops = days.flatMap(({ rise, set }, i) => {
+    const nightBefore = rise - (days[i - 1]?.set ?? 0) >= longEnough;
+    const nightAfter = (days[i + 1]?.rise ?? Infinity) - set >= longEnough;
+    const found = [];
+    if (nightBefore) found.push([rise - TWILIGHT, 0], [rise + TWILIGHT, 1]);
+    if (nightAfter) found.push([set - TWILIGHT, 1], [set + TWILIGHT, 0]);
+    return found;
+  });
+  if (!stops.length) return () => hours[0]?.isDay ? 1 : 0;
+  return (time) => {
+    const after = stops.findIndex(([t]) => t >= time);
+    if (after === 0) return stops[0][1];
+    if (after < 0) return stops.at(-1)[1];
+    const [t0, s0] = stops[after - 1];
+    const [t1, s1] = stops[after];
+    return s0 + (s1 - s0) * (time - t0) / (t1 - t0);
+  };
 }
 var pairs = (items) => items.slice(1).map((item, i) => [items[i], item]);
 
@@ -586,7 +698,7 @@ function usualSky(hours) {
   const inDaylight = skies.filter((h) => h.isDay);
   const counts = /* @__PURE__ */ new Map();
   for (const h of inDaylight.length ? inDaylight : skies) {
-    const { icon } = describeWeather(h.code, h.isDay);
+    const { emoji: icon } = describeWeather(h.code, h.isDay);
     counts.set(icon, (counts.get(icon) ?? 0) + 1);
   }
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
@@ -722,9 +834,9 @@ function addHeader(widget, { place, forecast, now, at }, height) {
   const weather = describeWeather(at.code, at.isDay);
   const values = currentValues(forecast.hours, at, now);
   const wet = describeWet(forecast.hours, now, forecast.timeZone);
-  const space = (mediumSize()?.[0] ?? fullWidth() * 0.96) - 2 * 14 - widthOf(degrees(at.temp)) * 34 - 10 - 2 * SPACER;
+  const space = (mediumSize()?.[0] ?? fullWidth() * 0.96) - 2 * 14 - widthOf(degrees(at.temp)) * TEMP_SIZE2 - 10 - 2 * SPACER;
   const scale = Math.min(Math.max((space - SPARE) / (widthOfValues(values) + widthOf(wet) * WET_SIZE), 0.7), 1);
-  const left = widthOf(weather.text) * WEATHER_SIZE + 29;
+  const left = widthOf(weather.text) * WEATHER_SIZE + pictureSize(ICON_SIZE2).width + 4 + 3;
   const nameSize = Math.min(Math.max((space - left) / widthOf(place.name), 10), NAME_SIZE);
   const header = widget.addStack();
   if (height) header.size = new Size(0, height);
@@ -732,7 +844,7 @@ function addHeader(widget, { place, forecast, now, at }, height) {
   header.centerAlignContent();
   header.setPadding(0, 14, 0, 14);
   const temp = header.addText(degrees(at.temp));
-  temp.font = Font.semiboldRoundedSystemFont(34);
+  temp.font = Font.regularSystemFont(TEMP_SIZE2);
   temp.textColor = Color.white();
   temp.lineLimit = 1;
   header.addSpacer(10);
@@ -743,14 +855,12 @@ function addHeader(widget, { place, forecast, now, at }, height) {
   const current = title.addStack();
   current.size = new Size(Math.min(left, space - widthOf(place.name) * nameSize) + SPACER, 0);
   current.centerAlignContent();
-  const icon = current.addText(weather.icon);
-  icon.font = Font.systemFont(18);
-  icon.lineLimit = 1;
+  current.addImage(iconPicture(weather.icon, ICON_SIZE2)).imageSize = pictureSize(ICON_SIZE2);
   current.addSpacer(4);
-  const texts = [addText(current, weather.text, Font.semiboldSystemFont(WEATHER_SIZE))];
+  const texts = [addText(current, weather.text, Font.mediumSystemFont(WEATHER_SIZE))];
   current.addSpacer();
   title.addSpacer();
-  texts.push(addText(title, place.name, Font.semiboldSystemFont(nameSize)));
+  texts.push(addText(title, place.name, Font.mediumSystemFont(nameSize)));
   if (nameSize === NAME_SIZE) for (const text of texts) text.minimumScaleFactor = 1;
   rows.addSpacer(1);
   const details = rows.addStack();
@@ -763,6 +873,8 @@ function addHeader(widget, { place, forecast, now, at }, height) {
 }
 var SPACER = 8;
 var SPARE = 4;
+var TEMP_SIZE2 = 37;
+var ICON_SIZE2 = 18;
 var WEATHER_SIZE = 16;
 var NAME_SIZE = 18;
 var VALUE_SIZE = 14;
@@ -793,33 +905,38 @@ function addValues(stack, values, size) {
 var widthOfValues = (values) => values.reduce((sum, { before = "", value, unit = "" }) => sum + (widthOf(before + value) + widthOf(unit) * UNIT) * VALUE_SIZE + (unit ? 2 : 0), (values.length - 1) * VALUE_GAP);
 function addChart(widget, { forecast, now }, width, height, clouds, onClouds) {
   widget.addStack().addImage(drawChart(forecast, now, width, height, clouds, onClouds));
+  const below = widget.addStack();
+  below.size = new Size(width, BOTTOM);
+  below.backgroundColor = new Color(NIGHT);
+  below.addSpacer();
 }
+var BOTTOM = 3;
 
 // widget/layouts/large.ts
+var TOP = 8;
 function buildLarge(widget, view) {
-  widget.setPadding(0, 0, 3, 0);
-  addStatus(widget, view.status, 7);
+  widget.setPadding(0, 0, 0, 0);
+  addStatus(widget, view.status, TOP);
   addHeader(widget, view);
   const width = fullWidth();
   const screen = Device.screenSize();
   const isShort = Math.max(screen.width, screen.height) < 2 * Math.min(screen.width, screen.height);
   widget.addSpacer();
-  addChart(widget, view, width, Math.floor(width * (isShort ? 1 : 1.04)) - HEADER, "floating");
+  addChart(widget, view, width, Math.floor(width * (isShort ? 1 : 1.04)) - HEADER - (TOP - 7), "floating");
 }
 
 // widget/layouts/medium.ts
-var TOP = 7;
+var TOP2 = 7;
 var TEXTS = 43;
 var GAP = 2;
-var BOTTOM = 3;
 function buildMedium(widget, view) {
-  widget.setPadding(0, 0, BOTTOM, 0);
-  addStatus(widget, view.status, TOP);
+  widget.setPadding(0, 0, 0, 0);
+  addStatus(widget, view.status, TOP2);
   const size = mediumSize();
   if (size) {
     addHeader(widget, view, TEXTS);
     widget.addSpacer(GAP);
-    addChart(widget, view, size[0], size[1] - TOP - TEXTS - GAP - BOTTOM, "behind icons");
+    addChart(widget, view, size[0], size[1] - TOP2 - TEXTS - GAP - BOTTOM, "behind icons");
   } else {
     addHeader(widget, view);
     widget.addSpacer();
@@ -829,11 +946,10 @@ function buildMedium(widget, view) {
 }
 
 // widget/layouts/small.ts
-var TOP2 = 6;
+var TOP3 = 6;
 var TEXTS2 = 30;
-var BOTTOM2 = 3;
 var SIDE = 12;
-var TEMP_SIZE2 = 34;
+var TEMP_SIZE3 = 34;
 var TEMP_LONG = 30;
 var NAME_SIZE2 = 14;
 var WET_SIZE2 = 12;
@@ -844,8 +960,8 @@ var UNIT_GAP = 1.5;
 var VALUE_GAP2 = 7;
 function buildSmall(widget, view) {
   const { place, forecast, status, now, at } = view;
-  widget.setPadding(0, 0, BOTTOM2, 0);
-  addStatus(widget, status, TOP2);
+  widget.setPadding(0, 0, 0, 0);
+  addStatus(widget, status, TOP3);
   const size = mediumSize();
   const { width, height } = Device.screenSize();
   const screen = Math.min(width, height);
@@ -856,16 +972,16 @@ function buildSmall(widget, view) {
   texts.centerAlignContent();
   texts.setPadding(0, SIDE, 0, SIDE);
   const tempText = degrees(at.temp);
-  const tempSize = tempText.length > 3 ? TEMP_LONG : TEMP_SIZE2;
+  const tempSize = tempText.length > 3 ? TEMP_LONG : TEMP_SIZE3;
   const temp = texts.addText(tempText);
-  temp.font = Font.semiboldRoundedSystemFont(tempSize);
+  temp.font = Font.regularSystemFont(tempSize);
   temp.textColor = Color.white();
   temp.lineLimit = 1;
   const rows = texts.addStack();
   rows.layoutVertically();
   const first = rows.addStack();
   first.addSpacer();
-  addText(first, place.name, Font.semiboldSystemFont(NAME_SIZE2)).minimumScaleFactor = 0.6;
+  addText(first, place.name, Font.mediumSystemFont(NAME_SIZE2)).minimumScaleFactor = 0.6;
   rows.addSpacer(1);
   const second = rows.addStack();
   second.addSpacer();
@@ -875,12 +991,12 @@ function buildSmall(widget, view) {
   addText(second, fits ? wet : describeWet(forecast.hours, now, forecast.timeZone, true), Font.systemFont(WET_SIZE2), GRAY);
   const values = currentValues(forecast.hours, at, now).filter(({ unit }) => unit !== "%");
   const onClouds = drawValues(values, widgetWidth - SIDE);
-  const above = TOP2 + TEXTS2;
+  const above = TOP3 + TEXTS2;
   if (size) {
-    addChart(widget, view, size[1], size[1] - above - BOTTOM2, void 0, onClouds);
+    addChart(widget, view, size[1], size[1] - above - BOTTOM, void 0, onClouds);
   } else {
     widget.addSpacer();
-    addChart(widget, view, Math.ceil(screen * 0.42), Math.floor(screen * 0.39) - above - BOTTOM2 - 8, void 0, onClouds);
+    addChart(widget, view, Math.ceil(screen * 0.42), Math.floor(screen * 0.39) - above - BOTTOM - 8, void 0, onClouds);
   }
 }
 var drawValues = (values, right) => (context, iconRight, middle) => {
@@ -913,11 +1029,18 @@ var drawValues = (values, right) => (context, iconRight, middle) => {
 var LAYOUTS = { small: buildSmall, medium: buildMedium, large: buildLarge };
 var REFRESH = 30 * 6e4;
 var DEBUG = new Color("#ffd479");
-var BUILD = "2026-12-18 15:56:44 d01f698-dirty";
+var BUILD = "2026-12-18 21:29:35 4774801-dirty";
 var SHOW_DEBUG = false;
+var LIT = "#202f49";
+var LIT_UNTIL = 0.6;
 function createWidget(place) {
   const widget = new ListWidget();
-  widget.backgroundColor = new Color(NIGHT);
+  const gradient = new LinearGradient();
+  gradient.colors = [new Color(LIT), new Color(NIGHT)];
+  gradient.locations = [0, LIT_UNTIL];
+  gradient.startPoint = new Point(0, 0);
+  gradient.endPoint = new Point(1, 1);
+  widget.backgroundGradient = gradient;
   widget.refreshAfterDate = new Date(Date.now() + REFRESH);
   widget.url = tapUrl(place);
   return widget;
@@ -1003,3 +1126,29 @@ if (config.runsInWidget) {
   await widget.presentMedium();
 }
 Script.complete();
+/*!
+ * Weather icons: Meteocons by Bas Milius, https://github.com/basmilius/weather-icons
+ * Changed for Počko: flat colors instead of gradients, our own rain, drizzle, sleet and snow, and a pale yellow moon.
+ *
+ * MIT License
+ *
+ * Copyright (c) 2020-2021 Bas Milius
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
