@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: deep-blue; icon-glyph: cloud-sun;
-// Build: 2026-12-19 10:57:37 42710b5-dirty
+// Build: 2026-12-19 12:13:42 ca341d3-dirty
 
 // widget/shim.ts
 var log = globalThis.console;
@@ -664,15 +664,17 @@ function clockOf(timeZone, withSeconds = false) {
   return (time) => format.format(time);
 }
 var ARROWS = ["\u2191", "\u2197", "\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196"].map((arrow) => `${arrow}\uFE0E`);
-function currentValues(hours, at, now, withGusts = false) {
-  const values = [{ before: ARROWS[Math.round((at.windDir + 180) / 45) % 8], value: String(Math.round(at.wind)), unit: "m/s" }];
-  if (withGusts) values.push({ value: String(Math.round(at.gust)), unit: "m/s" });
-  const running = hours.find((h) => h.time > now);
-  if (running) {
-    const mm = running.rain + running.snow;
-    values.push({ value: mm ? mm.toFixed(1) : "0", unit: "mm" });
-    if (running.chance !== void 0) values.push({ value: String(Math.round(running.chance)), unit: "%" });
-  }
+var SOON = 3 * HOUR;
+function soonValues(hours, at, now, withGusts = false) {
+  const soon = hours.filter((h) => h.time > now && h.time <= now + SOON);
+  const windiest = soon.reduce((most, h) => h.wind > most.wind ? h : most, at);
+  const values = [{ before: ARROWS[Math.round((windiest.windDir + 180) / 45) % 8], value: String(Math.round(windiest.wind)), unit: "m/s" }];
+  if (withGusts) values.push({ value: String(Math.round(Math.max(at.gust, ...soon.map((h) => h.gust)))), unit: "m/s" });
+  if (!soon.length) return values;
+  const mm = soon.reduce((sum, h) => sum + h.rain + h.snow, 0);
+  values.push({ value: mm ? mm.toFixed(1) : "0", unit: "mm" });
+  const chances = soon.flatMap((h) => h.chance === void 0 ? [] : [h.chance]);
+  if (chances.length) values.push({ value: String(Math.round(Math.max(...chances))), unit: "%" });
   return values;
 }
 var WIDTHS = [
@@ -844,7 +846,7 @@ function addStatus(widget, status, padding) {
 var HEADER = 62;
 function addHeader(widget, { place, forecast, now, at }, height) {
   const weather = describeWeather(at.code, at.isDay);
-  const values = currentValues(forecast.hours, at, now, true);
+  const values = soonValues(forecast.hours, at, now, true);
   const feels = degrees(at.feels);
   const wet = describeWet(forecast.hours, now, forecast.timeZone);
   const space = (mediumSize()?.[0] ?? fullWidth() * 0.96) - 2 * 14 - widthOf(degrees(at.temp)) * TEMP_SIZE2 - 10 - 2 * SPACER;
@@ -1007,7 +1009,7 @@ function buildSmall(widget, view) {
   const wet = describeWet(forecast.hours, now, forecast.timeZone);
   const fits = widthOf(wet) * WET_LEAST <= space;
   addText(second, fits ? wet : describeWet(forecast.hours, now, forecast.timeZone, true), Font.systemFont(WET_SIZE2), GRAY);
-  const values = [{ value: degrees(at.feels) }, ...currentValues(forecast.hours, at, now).filter(({ unit }) => unit !== "%")];
+  const values = [{ value: degrees(at.feels) }, ...soonValues(forecast.hours, at, now).filter(({ unit }) => unit !== "%")];
   const onClouds = drawValues(values, widgetWidth - SIDE);
   const above = TOP3 + TEXTS2;
   if (size) {
@@ -1047,7 +1049,7 @@ var drawValues = (values, right) => (context, iconRight, middle) => {
 var LAYOUTS = { small: buildSmall, medium: buildMedium, large: buildLarge };
 var REFRESH = 30 * 6e4;
 var DEBUG = new Color("#ffd479");
-var BUILD = "2026-12-19 10:57:37 42710b5-dirty";
+var BUILD = "2026-12-19 12:13:42 ca341d3-dirty";
 var SHOW_DEBUG = false;
 var LIT = "#202f49";
 var LIT_UNTIL = 0.6;
