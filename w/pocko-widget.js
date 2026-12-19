@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: deep-blue; icon-glyph: cloud-sun;
-// Build: 2026-12-18 21:29:35 4774801-dirty
+// Build: 2026-12-19 10:57:37 42710b5-dirty
 
 // widget/shim.ts
 var log = globalThis.console;
@@ -197,7 +197,8 @@ var CLOUD_MIN = 0.05;
 var HIGH_CLOUDS = 0.5;
 var FLOATING_MIDDLE = 0.85;
 var FLOATING_HEIGHT = 0.15;
-var FILL = 0.45;
+var TEMP_SLICES = 4;
+var FILL = 0.6;
 var rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 function mix(from, to, share) {
   const b = rgb(to);
@@ -302,19 +303,17 @@ function drawChart(forecast, now, width, height, clouds, onClouds) {
   context.setFillColor(new Color("#ffffff", 0.2));
   for (const line of midnights) context.fillRect(new Rect(line - 0.5, top, 1, bottom - top));
   const colorTemps = new Map(evenOut(hours.map((h) => h.temp)).map((temp, i) => [hours[i], temp]));
-  const colorOf = (a, b) => tempColor((colorTemps.get(a) + colorTemps.get(b)) / 2);
-  pairs(hours).forEach(([a, b]) => {
-    const color = new Color(mix(NIGHT, colorOf(a, b), FILL));
-    fill(color, [[x(a.time), y(a.temp)], [x(b.time) + 0.5, y(b.temp)], [x(b.time) + 0.5, bottom], [x(a.time), bottom]]);
-  });
-  context.setLineWidth(2);
-  pairs(hours).forEach(([a, b]) => {
-    const path = new Path();
-    path.move(new Point(x(a.time), y(a.temp)));
-    path.addLine(new Point(x(b.time), y(b.temp)));
-    context.addPath(path);
-    context.setStrokeColor(new Color(colorOf(a, b)));
-    context.strokePath();
+  const tempAt = rounded(hours.map((h) => h.temp));
+  pairs(hours).forEach(([a, b], hour) => {
+    const [colorA, colorB] = [colorTemps.get(a), colorTemps.get(b)];
+    for (let i = 0; i < TEMP_SLICES; i++) {
+      const [from2, to2] = [i / TEMP_SLICES, (i + 1) / TEMP_SLICES];
+      const left = x(a.time) + from2 * hourWidth;
+      const right = x(a.time) + to2 * hourWidth + 0.5;
+      const color = new Color(mix(NIGHT, tempColor(colorA + (colorB - colorA) * (from2 + to2) / 2), FILL));
+      const [topLeft, topRight] = [y(tempAt(hour + from2)), y(tempAt(hour + to2))];
+      fill(color, [[left, topLeft], [right, topRight], [right, bottom], [left, bottom]]);
+    }
   });
   const wetOf = (h) => h.rain + h.snow;
   const wettest = hours.filter((h) => h.time > from && h.time - HOUR < to).reduce((a, b) => wetOf(b) > wetOf(a) ? b : a);
@@ -449,6 +448,21 @@ function daylight({ sun, hours }) {
     const [t0, s0] = stops[after - 1];
     const [t1, s1] = stops[after];
     return s0 + (s1 - s0) * (time - t0) / (t1 - t0);
+  };
+}
+function rounded(values) {
+  const slopes = pairs(values).map(([a, b]) => b - a);
+  const tangents = values.map((_, i) => {
+    const before = slopes[i - 1] ?? slopes[i] ?? 0;
+    const after = slopes[i] ?? before;
+    if (before * after <= 0) return 0;
+    return Math.sign(after) * Math.min(Math.abs(before), Math.abs(after), Math.abs(before + after) / 4) * 2;
+  });
+  return (at) => {
+    const i = Math.min(Math.max(Math.floor(at), 0), values.length - 2);
+    const t = at - i;
+    const [a, b] = [values[i], values[i + 1]];
+    return (2 * t ** 3 - 3 * t ** 2 + 1) * a + (t ** 3 - 2 * t ** 2 + t) * tangents[i] + (-2 * t ** 3 + 3 * t ** 2) * b + (t ** 3 - t ** 2) * tangents[i + 1];
   };
 }
 var pairs = (items) => items.slice(1).map((item, i) => [items[i], item]);
@@ -650,11 +664,9 @@ function clockOf(timeZone, withSeconds = false) {
   return (time) => format.format(time);
 }
 var ARROWS = ["\u2191", "\u2197", "\u2192", "\u2198", "\u2193", "\u2199", "\u2190", "\u2196"].map((arrow) => `${arrow}\uFE0E`);
-function currentValues(hours, at, now) {
-  const values = [
-    { value: degrees(at.feels) },
-    { before: ARROWS[Math.round((at.windDir + 180) / 45) % 8], value: String(Math.round(at.wind)), unit: "m/s" }
-  ];
+function currentValues(hours, at, now, withGusts = false) {
+  const values = [{ before: ARROWS[Math.round((at.windDir + 180) / 45) % 8], value: String(Math.round(at.wind)), unit: "m/s" }];
+  if (withGusts) values.push({ value: String(Math.round(at.gust)), unit: "m/s" });
   const running = hours.find((h) => h.time > now);
   if (running) {
     const mm = running.rain + running.snow;
@@ -832,12 +844,15 @@ function addStatus(widget, status, padding) {
 var HEADER = 62;
 function addHeader(widget, { place, forecast, now, at }, height) {
   const weather = describeWeather(at.code, at.isDay);
-  const values = currentValues(forecast.hours, at, now);
+  const values = currentValues(forecast.hours, at, now, true);
+  const feels = degrees(at.feels);
   const wet = describeWet(forecast.hours, now, forecast.timeZone);
   const space = (mediumSize()?.[0] ?? fullWidth() * 0.96) - 2 * 14 - widthOf(degrees(at.temp)) * TEMP_SIZE2 - 10 - 2 * SPACER;
   const scale = Math.min(Math.max((space - SPARE) / (widthOfValues(values) + widthOf(wet) * WET_SIZE), 0.7), 1);
-  const left = widthOf(weather.text) * WEATHER_SIZE + pictureSize(ICON_SIZE2).width + 4 + 3;
-  const nameSize = Math.min(Math.max((space - left) / widthOf(place.name), 10), NAME_SIZE);
+  const title = space - widthOf(feels) * WEATHER_SIZE - FEELS_GAP;
+  const left = pictureSize(ICON_SIZE2).width + 4 + widthOf(weather.text) * WEATHER_SIZE + 3;
+  const nameSize = Math.min(Math.max((title - left) / widthOf(place.name), 10), NAME_SIZE);
+  const least = pictureSize(ICON_SIZE2).width + 4 + 3 * WEATHER_SIZE;
   const header = widget.addStack();
   if (height) header.size = new Size(0, height);
   header.layoutHorizontally();
@@ -850,17 +865,19 @@ function addHeader(widget, { place, forecast, now, at }, height) {
   header.addSpacer(10);
   const rows = header.addStack();
   rows.layoutVertically();
-  const title = rows.addStack();
-  title.centerAlignContent();
-  const current = title.addStack();
-  current.size = new Size(Math.min(left, space - widthOf(place.name) * nameSize) + SPACER, 0);
+  const titleRow = rows.addStack();
+  titleRow.centerAlignContent();
+  addText(titleRow, feels, Font.systemFont(WEATHER_SIZE)).minimumScaleFactor = 1;
+  titleRow.addSpacer(FEELS_GAP);
+  const current = titleRow.addStack();
+  current.size = new Size(Math.max(Math.min(left, title - widthOf(place.name) * nameSize), least) + SPACER, 0);
   current.centerAlignContent();
   current.addImage(iconPicture(weather.icon, ICON_SIZE2)).imageSize = pictureSize(ICON_SIZE2);
   current.addSpacer(4);
   const texts = [addText(current, weather.text, Font.mediumSystemFont(WEATHER_SIZE))];
   current.addSpacer();
-  title.addSpacer();
-  texts.push(addText(title, place.name, Font.mediumSystemFont(nameSize)));
+  titleRow.addSpacer();
+  texts.push(addText(titleRow, place.name, Font.mediumSystemFont(nameSize)));
   if (nameSize === NAME_SIZE) for (const text of texts) text.minimumScaleFactor = 1;
   rows.addSpacer(1);
   const details = rows.addStack();
@@ -875,6 +892,7 @@ var SPACER = 8;
 var SPARE = 4;
 var TEMP_SIZE2 = 37;
 var ICON_SIZE2 = 18;
+var FEELS_GAP = 8;
 var WEATHER_SIZE = 16;
 var NAME_SIZE = 18;
 var VALUE_SIZE = 14;
@@ -989,7 +1007,7 @@ function buildSmall(widget, view) {
   const wet = describeWet(forecast.hours, now, forecast.timeZone);
   const fits = widthOf(wet) * WET_LEAST <= space;
   addText(second, fits ? wet : describeWet(forecast.hours, now, forecast.timeZone, true), Font.systemFont(WET_SIZE2), GRAY);
-  const values = currentValues(forecast.hours, at, now).filter(({ unit }) => unit !== "%");
+  const values = [{ value: degrees(at.feels) }, ...currentValues(forecast.hours, at, now).filter(({ unit }) => unit !== "%")];
   const onClouds = drawValues(values, widgetWidth - SIDE);
   const above = TOP3 + TEXTS2;
   if (size) {
@@ -1029,7 +1047,7 @@ var drawValues = (values, right) => (context, iconRight, middle) => {
 var LAYOUTS = { small: buildSmall, medium: buildMedium, large: buildLarge };
 var REFRESH = 30 * 6e4;
 var DEBUG = new Color("#ffd479");
-var BUILD = "2026-12-18 21:29:35 4774801-dirty";
+var BUILD = "2026-12-19 10:57:37 42710b5-dirty";
 var SHOW_DEBUG = false;
 var LIT = "#202f49";
 var LIT_UNTIL = 0.6;

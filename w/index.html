@@ -6,6 +6,8 @@
     <meta name="color-scheme" content="dark" />
     <title>Počko</title>
     <meta name="theme-color" content="#0d131e" />
+    <!-- The background even before the stylesheet is there, against a flash of another color -->
+    <style>html { background: #0d131e; }</style>
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="icons/icon.svg" />
     <link rel="apple-touch-icon" href="icons/icon-180.png" />
@@ -36,13 +38,20 @@
       <p class="heading"></p>
       <ul></ul>
       <p class="message" role="status"></p>
-      <button id="locate-always" class="option">Current location<small>Updates whenever you open the app</small></button>
+      <button id="locate-always" class="option">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 4 10.5l7 2.5 2.5 7z" /></svg>
+        <span>My location<small>Updates whenever you open the app</small></span>
+      </button>
       <fieldset class="radar-setting">
-        <legend>Radar</legend>
-        <label><span>Load by itself<small>Otherwise tap the radar to load it</small></span><input type="checkbox" role="switch" name="auto" /></label>
-        <label><span>Only when rain is forecast<small>Rain or snow in the next 3 hours</small></span><input type="checkbox" role="switch" name="only-rain" /></label>
+        <legend>Load radar</legend>
+        <div class="segments">
+          <label><input type="radio" name="radar" value="always" />Always</label>
+          <label><input type="radio" name="radar" value="rain" />If rain</label>
+          <label><input type="radio" name="radar" value="tap" />On tap</label>
+        </div>
+        <small class="radar-help" aria-live="polite"></small>
       </fieldset>
-      <a id="widget-link" class="option" href="widget.html" hidden>iPhone widget<small>For the home screen, with the Scriptable app</small></a>
+      <a id="widget-link" href="widget.html" hidden>Get the iPhone widget ›</a>
     </dialog>
     <dialog id="radar-detail" aria-labelledby="radar-title" tabindex="-1">
       <h2 id="radar-title"></h2>
